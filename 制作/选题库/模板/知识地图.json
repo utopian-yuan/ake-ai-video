@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "asOf": "2026-01-01",
+  "branches": [
+    {
+      "id": "check",
+      "name": "观察与验证",
+      "question": "如何比较两次结果？",
+      "audience": "软件使用者"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "compare",
+      "branch": "check",
+      "name": "版本对照",
+      "question": "同一输入在两个版本里显示一样吗？",
+      "guess": "换版本后显示必然相同",
+      "show": "固定输入，记录两次输出和版本号",
+      "limit": "还没有实测，只是示意问题",
+      "lens": "observe",
+      "basis": [
+        "releases"
+      ],
+      "signals": [],
+      "terms": [
+        "版本更新",
+        "version change"
+      ],
+      "next": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "repeat",
+      "branch": "check",
+      "name": "重复测试",
+      "question": "同一个版本再试一次呢？",
+      "guess": "一次观察就够了",
+      "show": "保留每次结果，再比较差异",
+      "limit": "还没有实测，只是示意问题",
+      "lens": "experiment",
+      "basis": [
+        "releases"
+      ],
+      "signals": [],
+      "terms": [
+        "重复测试",
+        "reproducibility"
+      ],
+      "next": [
+        "compare"
+      ]
+    }
+  ]
+}

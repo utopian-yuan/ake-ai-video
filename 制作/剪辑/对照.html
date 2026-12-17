@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主角 · 剪辑室</title>
+<style>
+:root{color-scheme:light;--ink:#203c39;--soft:#61736d;--paper:#faf8f2;--accent:#b74019;--line:#dbded4}
+*{box-sizing:border-box}
+body{color:var(--ink);background:var(--paper);font:15px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:0}
+main{max-width:min(1080px,calc((100vh - 338px)*16/9 + 40px));min-width:min(720px,100%);padding:24px 20px;margin:auto}
+header,nav,.bar,.pair,.clip,.brand{display:flex;gap:8px;align-items:center}
+header,.bar{justify-content:space-between}
+header{margin-bottom:14px}
+h1{margin:0;font-size:clamp(21px,3.2vw,28px);letter-spacing:-.04em;font-weight:650}
+.brand{font-weight:600;letter-spacing:.11em;font-size:12px;color:var(--accent);margin-bottom:3px}
+.credit{align-self:flex-end;color:var(--soft);font-size:13px;letter-spacing:.04em}
+#clock{font:500 14px/1.6 ui-monospace,monospace;white-space:nowrap}
+nav{gap:5px;background:#edece4;border-radius:12px;padding:5px}
+button{appearance:none;cursor:pointer;font:inherit;line-height:1.4;border:1px solid transparent;color:inherit;padding:7px 13px;border-radius:8px;background:transparent;white-space:nowrap}
+button:hover{background:#eeeee5}
+button:focus-visible{outline:3px solid #e4a179}
+nav button{flex:1;font-size:15px;display:flex;gap:12px;align-items:center;justify-content:center;padding:8px}
+b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:600 13px/1 ui-monospace,monospace;color:#5e726d;background:#dedfd5}
+nav button[aria-pressed=true]{background:white;font-weight:650;box-shadow:0 1px 5px #64483118}
+nav button[aria-pressed=true] b{background:var(--accent);color:white}
+figure{margin:14px 0;border-radius:12px;overflow:hidden;box-shadow:0 2px 9px #432f0814;background:#261d19;aspect-ratio:16/9}
+video{cursor:pointer;display:block;width:100%;height:100%}
+.bar{flex-wrap:wrap}.bar button{border-color:var(--line)}
+.bar button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.clip{gap:5px}.clip span{margin-right:6px;color:var(--soft);font-size:13px}
+.hint{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;color:var(--soft);font-size:14px;display:flex;gap:18px;justify-content:space-between}
+#instruction{color:var(--ink);font-weight:500;margin:0}
+small{font-size:13px}
+@media(max-width:650px){
+main{padding:18px 12px;max-width:100%}.credit,.clip span,.hint small{display:none}
+nav button{padding:7px 2px;font-size:13px;gap:5px}b{width:19px;height:19px;font-size:12px}
+nav{padding:4px;gap:2px}.bar{gap:12px}.clip{width:100%}.clip button{flex:1}
+.bar button{padding:8px 11px;font-size:14px}.pair{width:100%;gap:8px}.pair button{flex:1}
+#clock{font-size:12px}figure{margin:12px 0}.hint{margin-top:12px}h1{font-size:23px}
+}
+.transport{display:flex;align-items:center;gap:12px;margin:-2px 0 13px}
+.transport input{flex:1;min-width:60px;margin:0;cursor:pointer;accent-color:var(--accent);height:30px}
+.transport button{font-size:14px;font-weight:500;border-color:var(--line);padding:6px 12px}
+#toggle{background:var(--accent);border-color:var(--accent);color:white}
+#clock{font-variant-numeric:tabular-nums}
+@media(max-width:650px){.transport{gap:6px}.transport button{padding:7px 10px}}
+</style>
+<main>
+<header>
+<div><div class="brand">视频片场　/　主角的剪辑室</div><h1>机位和声音对照</h1></div>
+<div class="credit">按相同时间切换版本</div><output id="clock">00.00 s</output>
+</header>
+<nav aria-label="对照版本"></nav>
+<figure><video playsinline preload="auto" aria-label="主角有声试镜"></video></figure>
+<div class="transport"><button id="toggle">播放</button><input id="scrub" type="range" min="1" step="1" value="1" aria-label="定位帧"><button id="prev" aria-label="上一帧">‹</button><button id="next" aria-label="下一帧">›</button><button id="full">全屏</button></div>
+<div class="bar">
+<div class="clip" role="group" aria-label="回看范围"><span>选段循环</span></div>
+<div class="pair"><button id="slow" aria-pressed="false">半速</button><button id="silent" aria-pressed="false">静音看动作</button><button id="again">重看</button></div>
+</div>
+<div class="hint"><p id="instruction"></p><small>按 A / B / C 换版　← → 逐帧</small></div>
+</main>
+<script>
+const cfg=/*DATA*/;
+const $=s=>document.querySelector(s),v=$('video'),nav=$('nav'),bar=$('.clip');
+const hints=cfg.hints||['先看原镜。','保持原声，只比较机位。','保持剪点，只比较拟音。'];
+let selected=-1,range=0,slow=false,left=0,right=cfg.frames/cfg.fps,seq=0;
+const scrub=$('#scrub');
+scrub.max=cfg.frames;
+function step(d){
+ v.pause();
+ const next=(Math.floor(v.currentTime*cfg.fps+1e-6)+d+.02)/cfg.fps;
+ v.currentTime=Math.max(left,Math.min(right-.98/cfg.fps,next));
+}
+$('#toggle').onclick=v.onclick=()=>{if(v.paused)play();else v.pause()};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+v.onplay=()=>$('#toggle').textContent='暂停';
+v.onpause=()=>$('#toggle').textContent='播放';
+scrub.oninput=()=>{
+ v.pause();
+ const n=Number(scrub.value);
+ if(n-1<Math.round(left*cfg.fps)||n>Math.round(right*cfg.fps)){
+  range=0;left=0;right=cfg.frames/cfg.fps;
+  bar.querySelectorAll('button').forEach((e,j)=>mark(e,j===0));
+ }
+ v.currentTime=(n-.98)/cfg.fps
+};
+$('#full').onclick=()=>{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+document.onfullscreenchange=()=>{v.controls=!!document.fullscreenElement};
+const mark=(e,on)=>e.setAttribute('aria-pressed',String(on));
+function play(){v.play().catch(err=>{if(err.name!=='AbortError')$('#instruction').textContent='点播放器开始播放。'})}
+function setVersion(i){
+ if(i===selected)return;
+ let t=v.ended?left:v.currentTime, resume=!v.paused;
+ v.pause(); selected=i; const ticket=++seq;
+ [...nav.children].forEach((e,j)=>mark(e,i===j));
+ $('#instruction').textContent=hints[i];
+ v.onloadedmetadata=()=>{
+  if(seq!==ticket)return;
+  v.currentTime=t>=right||t<left?left:t; v.playbackRate=slow?.5:1;
+  if(resume)play()
+ };
+ v.src=cfg.variants[i]+'.mp4';v.load();
+}
+function setRange(i){
+ range=i;
+ const [a,b]=i?cfg.regions[i-1]:[1,cfg.frames];
+ left=(a-1)/cfg.fps;right=b/cfg.fps;
+ bar.querySelectorAll('button').forEach((e,j)=>mark(e,i===j));
+ v.currentTime=left;play()
+}
+cfg.variants.forEach((title,i)=>{
+ const e=document.createElement('button'),b=document.createElement('b');
+ b.textContent=title[0];e.append(b,document.createTextNode(title.slice(2)));e.onclick=()=>setVersion(i);nav.append(e)
+});
+['全段',...cfg.regions.map(r=>r[2])].forEach((x,i)=>{
+ const e=document.createElement('button');e.textContent=x;mark(e,i===0);e.onclick=()=>setRange(i);bar.append(e)
+});
+$('#again').onclick=()=>setRange(range);
+$('#silent').onclick=()=>v.muted=!v.muted;
+v.onvolumechange=()=>mark($('#silent'),v.muted);
+$('#slow').onclick=()=>{slow=!slow;v.playbackRate=slow?.5:1;mark($('#slow'),slow)};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const i='abc'.slice(0,cfg.variants.length).indexOf(e.key.toLowerCase());
+ if(i>=0){e.preventDefault();setVersion(i)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();step(e.key==='ArrowLeft'?-1:1)
+ }
+},true)
+v.onended=()=>{if(range)setRange(range)};
+function tick(){
+ const t=v.currentTime;
+ if(!v.seeking)scrub.value=1+Math.floor(t*cfg.fps+1e-6);
+ if(range&&!v.paused&&!v.seeking&&(t>=right||t<left-.01))v.currentTime=left;
+ $('#clock').textContent=t.toFixed(2).padStart(5,'0')+' s  ·  '+String(Math.min(cfg.frames,1+Math.floor(t*cfg.fps+1e-6))).padStart(3,'0')+' 帧';
+ requestAnimationFrame(tick)
+}
+if(cfg.title){
+ $('h1').textContent=cfg.title;document.title=cfg.title+' · 视频片场';
+ $('.hint small').textContent='按 '+cfg.variants.map(x=>x[0]).join(' / ')+' 换版　← → 逐帧'
+}
+setVersion(cfg.variants.length-1);tick()
+</script></html>

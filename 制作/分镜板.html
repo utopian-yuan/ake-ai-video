@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频片场 · 分镜板</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--ink:#113c39;--hint:#526a64;--faint:#d7dbce;--accent:#ab401c;--paper:#f8f6ee}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "PingFang SC",sans-serif;overflow-wrap:anywhere}
+main{max-width:1430px;margin:auto;padding:18px clamp(15px,4vw,62px) 60px}
+header,.bar,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{padding:0 0 16px;border-bottom:1px solid var(--faint)}
+header strong{display:flex;align-items:center;gap:12px;letter-spacing:2px}
+header svg{height:32px;width:35px}small,.hint,footer{color:var(--hint);font-size:14px}
+h1,h2,h3,p,figure,blockquote{margin:0}h1{font-size:clamp(26px,3vw,38px);line-height:1.32;letter-spacing:-1px}h2{font-size:21px}h3{font-size:16px}p{max-width:84ch}
+.top{margin:22px 0 20px} .top .hint{margin-top:6px;font-size:15px}
+button,select{color:inherit;font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--faint);background:#fffdf7;padding:6px 15px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.43;cursor:default}
+button.current{color:#fffaf0;background:var(--ink);border-color:var(--ink)}
+nav{gap:4px}nav button{background:transparent;border:0;font-size:15px;font-weight:600}
+#switch{border-block:1px solid var(--faint);padding:13px 0;margin-bottom:15px}
+#counter{font-variant-numeric:tabular-nums;font-size:14px}
+#strip{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+#strip button{padding:6px 13px;min-width:0;flex:none;font-size:14px}
+#strip b{margin-right:7px;font-variant-numeric:tabular-nums}#strip .current b{color:#ffcf72}
+#strip button:not(.current) b,.accent,b,a{color:var(--accent)}
+#frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin:10px 0 19px}
+#frames .panel{display:block;background:#143635;width:100%;padding:0;position:relative;overflow:hidden;aspect-ratio:16/9;border:0;border-radius:8px}
+.panel img{display:block;width:100%;height:100%;object-fit:contain}.marker{position:absolute;inset:0;pointer-events:none}
+.marker i{border:2px dashed #ffce60;box-shadow:0 0 0 1500px #071d2585;position:absolute}
+.pad{display:grid;place-items:center;color:#f8f6ee;position:absolute;inset:0;background:linear-gradient(#cde8d911 1px,transparent 1px),linear-gradient(90deg,#cde8d911 1px,transparent 1px);background-size:10% 10%;font-size:13px}
+figcaption{margin-top:8px;font-size:14px}figcaption b{font-variant-numeric:tabular-nums;margin-right:7px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px;padding:20px 0;border-block:1px solid var(--faint)}
+blockquote{font-size:clamp(19px,1.8vw,26px);font-family:"Songti SC",serif;font-weight:700;line-height:1.55;margin:7px 0 12px}
+.act{display:block;width:100%;background:none;padding:10px 13px;text-align:left;margin-top:7px}
+.act.active{border-left:4px solid var(--accent);background:#fcf0db} .act b{padding-right:10px}
+.label{color:var(--accent);font-size:14px;font-weight:650;letter-spacing:1px;margin-right:10px}
+#focus{font-size:14px;padding:4px 11px}
+#note p,.note{margin:7px 0;font-size:15px}
+#note p span,.note span{font-weight:650;margin-right:9px}
+.card{border-bottom:1px solid var(--faint);padding:17px 0}
+.card p{margin:6px 0}.card button{margin:5px 6px 5px 0;font-size:14px}
+.joinpics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,25px);margin:12px 0}
+.joinpics .panel{position:relative;display:block;margin:0;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:8px;overflow:hidden}
+.joinpics figcaption b{display:block}.joinpics .panel:hover{outline:2px solid var(--accent)}
+.passpics{display:flex;gap:10px;margin:10px 0}.passpics figure{flex:1;min-width:0}
+.passpics button{display:block;padding:0;margin:0;width:100%;border:0;background:none}
+.passpics img{width:100%;border-radius:6px;display:block}
+.passpics figcaption{margin-top:3px}
+.pairlink{font-size:14px;padding:4px 10px;margin:6px 8px 4px 0}
+.grid section{min-width:0} .space{margin:15px 0 4px}
+a{font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px}
+footer{margin-top:23px;gap:5px}
+dialog{width:min(1040px,95%);background:var(--paper);border:0;border-radius:9px;padding:12px;color:var(--ink)}
+dialog img{width:100%;display:block}dialog::backdrop{background:#0f272ad4}dialog .bar{margin:10px 4px 0}
+@media(max-width:840px){.grid{grid-template-columns:1fr;gap:15px}#frames{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}header strong{font-size:15px}nav button{padding:6px 10px}.top{margin-top:14px}}
+@media(max-width:650px){#frames{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}figure{flex:0 0 88%;scroll-snap-align:start}header{gap:7px}#switch{margin:10px 0}#frames figcaption{font-size:14px}#titleline{font-size:15px}.hint{font-size:14px}#focus{font-size:13px}#strip{gap:6px}}
+</style>
+<main>
+<header><strong><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M3 14 H36 V31 Q36 34 33 34 H6 Q3 34 3 31 Z" fill="#174b47"/><path d="M2 9 L35 1 L37 8 L4 16Z" fill="#b84620"/><path stroke="#fff4dc" stroke-width="3" d="M9 8l5 5m5-8 5 5m5-8 5 5"/><path stroke="#edc279" stroke-width="2" d="M10 23h20M10 28h13"/></svg>视频片场　/　导演分镜</strong>
+<nav id="menu"><button data-view="shots" class="current">分镜板</button><button data-view="cuts" hidden>转场</button><button data-view="story">方案与节拍</button><button data-view="work">制作工单</button></nav>
+</header>
+<div class="top"><div class="bar"><h1 id="title"></h1><small id="tag"></small></div><p class="hint" id="theme"></p></div>
+<div id="shots">
+<div id="switch" class="bar"><div class="bar"><button id="prev" aria-label="上一镜">←</button><span id="counter"></span><button id="next" aria-label="下一镜">→</button></div><div id="titleline"></div><button id="focus">标出焦点</button></div>
+<div id="strip"></div><div id="frames"></div>
+<div class="grid"><section id="action"></section><section id="note"></section></div>
+<div id="links"></div>
+</div>
+<section id="cuts" hidden></section><section id="story" hidden></section><section id="work" hidden></section>
+<footer><span>构图仅供排戏。带声预演时复查动作、视线与情绪。</span><span id="stamp"></span></footer>
+</main>
+<dialog id="zoom"><img alt="放大走位图" id="large"><div class="bar"><span id="zoomtext"></span><button id="close">关闭</button></div></dialog>
+<script>
+'use strict';
+const D=__BOARD__;
+const P=D.plan,T=P.director,K=D.shotOrder||Object.keys(P.shots),$=id=>document.getElementById(id);
+const el=(p,tag,t='',cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;p.append(n);return n};
+const text=(p,t,v)=>{const r=el(p,'p','','note');el(r,'span',t);r.append(v)};
+const pad=n=>String(n).padStart(2,'0'),sec=f=>((f-1)/30).toFixed(2)+'s';
+const cuts=D.transitions||[];
+function jumpCut(c){
+  view('cuts');$('pair-'+c.left).scrollIntoView({block:'start'});
+}
+function linksAt(container,k){
+  for(const c of cuts){
+    if(k!==c.left&&k!==c.right)continue;
+    const bt=el(container,'button',(k===c.left?'交给 '+c.right:'接自 '+c.left)+'　'+c.title+' ↗','pairlink');
+    bt.onclick=()=>jumpCut(c);
+  }
+}
+let index=0,action=0,focus=false;
+document.title=D.title+' · 导演分镜';
+$('title').textContent=D.title;$('tag').textContent=D.tag;$('theme').textContent=T.line;
+$('stamp').textContent=Object.keys(T.beats).length+' 节拍　/　'+K.length+' 镜　/　'+D.version;
+function view(page){
+  for(const b of $('menu').children){const hit=b.dataset.view===page;$(b.dataset.view).hidden=!hit;b.classList.toggle('current',hit)}
+}
+for(const b of $('menu').children)b.onclick=()=>view(b.dataset.view);
+function select(i,j=0){
+  index=i;action=j;
+  const k=K[i],s=P.shots[k],a=s.actions[j],b=T.beats[a.beat],scene=T.scenes[s.scene];
+  const span=D.frames[k];
+  $('prev').disabled=i===0;$('next').disabled=i===K.length-1;
+  $('counter').textContent='镜 '+pad(i+1)+' / '+pad(K.length);
+  $('titleline').textContent=[scene.space,s.component?.preset||D.routes[s.type],span?sec(span[0])+' – '+sec(span[1]+1):'按词定位'].join('　·　');
+  [...$('strip').children].forEach((n,idx)=>n.classList.toggle('current',idx===i));
+  const nav=$('strip').children[i];$('strip').scrollLeft=nav.offsetLeft-$('strip').children[0].offsetLeft-10;
+  for(const part of ['frames','action','note','links'])$(part).replaceChildren();
+  const strip=$('frames'),art=D.art[k][j],group=D.art[k];
+  const overview=group.length>1 && group.length<=3 && group.every(v=>v.length===1);
+  const pics=overview?group.flat():(art.length?art:[null]);
+  strip.style.gridTemplateColumns=pics.length===1?'minmax(0,680px)':'';
+  pics.forEach((url,l)=>{
+    const move=overview?s.actions[l]:a;
+    const f=el(strip,'figure'),node=el(f,url?'button':'div','','panel');
+    const tag=overview||pics.length===1?1:l,actTime=move.keys?sec(move.keys[tag]):'';
+    const line=overview||pics.length===1?move.move:[j?s.actions[j-1].move:s.before,move.move,j===s.actions.length-1?s.after:Object.values(move.states).map(pair=>pair[1]).join('、')][l];
+    if(url){
+      let im=el(node,'img');im.src=url;im.alt=line;
+      node.onclick=()=>{$('large').src=url;$('zoomtext').textContent=line;$('zoom').showModal()};
+    }else el(node,'div','焦点位置示意 · 缺构图草图','pad');
+    if(focus||!url){
+      const [x,y,w,h]=move.focus,mark=el(el(node,'div','','marker'),'i');
+      Object.assign(mark.style,{left:x/19.2+'%',top:y/10.8+'%',width:w/19.2+'%',height:h/10.8+'%'});
+    }
+    const cap=el(f,'figcaption');el(cap,'b',actTime||(overview?move.cue:['起势','动作','落点'][tag]));cap.append(line);
+  });
+  strip.scrollLeft=overview?strip.children[j].offsetLeft-strip.children[0].offsetLeft:0;
+  const left=$('action'),right=$('note');
+  el(left,'span',a.beat+'　'+D.styles[b.mode],'label');el(left,'small',b.feel);el(left,'blockquote',b.line);
+  s.actions.forEach((v,m)=>{
+    const bt=el(left,'button','','act'+(m===j?' active':''));
+    el(bt,'b',(v.keys?sec(v.keys[1])+'　':'')+'「'+v.cue+'」');bt.append(v.move);
+    bt.onclick=()=>select(i,m);
+  });
+  text(left,'认知变化',b.entry+' → '+b.exit);text(left,'观众期待',b.expect);
+  if(a.timing)text(left,'声画偏移',a.offset_ms+' ms　'+a.timing);
+  el(right,'span',s.scene+'　导演笔记','label');text(right,'构图',scene.framing);
+  text(right,'理由',s.why);
+  if(s.component?.pair)text(right,'原文',P.pairs[s.component.pair].lines.join(' ／ '));
+  if(s.component?.purpose)text(right,'画材',s.component.purpose);
+  if(s.proves)text(right,'能证明',s.proves);
+  for(const [id,pair] of Object.entries(a.states))text(right,T.objects[id],pair.join(' → '));
+  text(right,'接下一镜',s.handoff);
+  if(D.sound?.[k])text(right,'声音',D.sound[k]);
+  text(right,'回看时检查',s.test);
+  linksAt(right,k);
+  const links=D.references[k]||[];
+  if(links.length){
+    el($('links'),'h3',s.query||'参考片','space');
+    for(const item of links){
+      const r=el($('links'),'p','','note'),ln=el(r,'a',item.id+'　'+item.title+' ↗');
+      ln.href=item.url;ln.target='_blank';ln.rel='noopener noreferrer';
+      r.append('　'+(item.use||'候选，尚未采用')+'　');el(r,'small',item.risk);
+    }
+  }
+}
+function goto(k,i=0){
+  const idx=K.indexOf(k);view('shots');select(idx,i);window.scrollTo(0,0)
+}
+if(cuts.length){
+  const tab=document.querySelector('[data-view=cuts]');
+  tab.hidden=false;tab.textContent='转场 '+cuts.length;
+  el($('cuts'),'h2','上一镜留下什么，下一镜先看哪里？');
+  el($('cuts'),'p','并排查看前镜末动作和后镜首动作。点画面回到分镜。实际剪点请在看样页连续播放。','hint');
+}
+for(const [i,c] of cuts.entries()){
+  const box=el($('cuts'),'section','','card');box.id='pair-'+c.left;
+  const line=el(box,'div','','bar');
+  el(line,'h3',pad(i+1)+'　'+c.title);
+  el(line,'small',c.cut?'剪点　'+c.cut.join(' → ')+' 帧':'词点　'+c.cues.join(' → '));
+  const pair=el(box,'div','','joinpics');
+  for(const [side,k] of [c.left,c.right].entries()){
+    const s=P.shots[k],j=side?0:s.actions.length-1,a=s.actions[j];
+    const art=D.art[k][j],url=side?art[0]:art.at(-1);
+    const fig=el(pair,'figure'),bt=el(fig,'button','','panel');
+    bt.onclick=()=>goto(k,j);
+    if(url){
+      const im=el(bt,'img');im.src=url;im.alt=k+' '+a.move;
+    }else{
+      el(bt,'div','焦点示意','pad');
+      const [x,y,w,h]=a.focus,mark=el(el(bt,'div','','marker'),'i');
+      Object.assign(mark.style,{left:x/19.2+'%',top:y/10.8+'%',width:w/19.2+'%',height:h/10.8+'%'});
+    }
+    const f=el(fig,'figcaption');
+    const frame=a.keys&&art.length===3?' · '+a.keys[side?0:2]+' 帧':'';
+    el(f,'b',k+'　'+D.routes[s.type]+' · 「'+a.cue+'」'+frame);
+    f.append(side?c.land:c.out);
+  }
+  const pass=D.occlusions?.[c.left];
+  if(pass){
+    el(box,'h3','遮挡过程 · 实际抽帧');
+    const strip=el(box,'div','','passpics');
+    for(const {frame,url} of pass){
+      const fig=el(strip,'figure'),bt=el(fig,'button'),im=el(bt,'img');
+      im.src=url;im.alt='第 '+frame+' 帧';
+      el(fig,'figcaption',im.alt);
+      bt.onclick=()=>{$('large').src=url;$('zoomtext').textContent=im.alt;$('zoom').showModal()};
+    }
+  }
+  for(const detail of c.details)el(box,'p',detail,'note');
+  text(box,'复看',P.shots[c.left].test);
+}
+K.forEach((k,i)=>{
+ const s=P.shots[k],b=el($('strip'),'button');el(b,'b',pad(i+1));
+ b.append(s.name||s.actions[0].cue);b.onclick=()=>select(i)
+});
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
+$('focus').onclick=()=>{focus=!focus;$('focus').textContent=focus?'隐藏焦点':'标出焦点';select(index,action)};
+$('close').onclick=()=>$('zoom').close();
+document.addEventListener('keydown',e=>{
+ if($('shots').hidden||$('zoom').open)return;
+ if(e.key==='ArrowLeft'&&index>0)select(index-1);
+ if(e.key==='ArrowRight'&&index+1<K.length)select(index+1);
+});
+const story=$('story'),op=P.opening;
+el(story,'h2',P.question);text(story,'观众',P.audience);text(story,'离开时能判断',P.takeaway);
+text(story,'依据',P.evidence);text(story,'表达边界',T.limits);text(story,'声音和节奏',T.rhythm);
+text(story,'开场 A',op.A);text(story,'开场 B',op.B);text(story,'选择 '+op.choice,op.reason);
+function audienceNotes(root,k){
+ const v=T.viewer;if(!v)return;
+ const m=v.sources[k],p=v.pauses[k];
+ if(m)text(root,m.kind,m.target+'　'+m.credit+'　'+m.scope+'　'+(m.reason||P.shots[k].source));
+ if(p)text(root,'让给观众',p.ms+' ms　看'+p.see+'　听'+p.hear);
+ for(const r of v.voices)if(r.shot===k)text(root,r.role,'「'+r.line+'」　'+r.take);
+}
+if(T.viewer){
+ const v=T.viewer,r=el(story,'section','','card');
+ el(r,'h3','第一次看，先认出什么');
+ text(r,'开头',v.intro.see+' → '+v.intro.gain);
+ el(r,'button','看开场 ↗').onclick=()=>goto(v.intro.shot);
+ if(v.route.length){
+   el(r,'button','看总览 ↗').onclick=()=>goto(v.map);
+   for(const b of v.route)el(r,'button',b.label+' ↗').onclick=()=>goto(b.shot);
+   text(r,'换段时',v.return);
+ }
+ for(const k of K)if(v.sources[k]||v.pauses[k]||v.voices.some(x=>x.shot===k)){
+   el(r,'button','回看 '+k+' ↗').onclick=()=>goto(k);audienceNotes(r,k);
+ }
+}
+for(const [id,b] of Object.entries(T.beats)){
+ const r=el(story,'section','','card');el(r,'b',id+'　'+D.styles[b.mode]+'　/　'+b.feel);
+ el(r,'blockquote',b.line);text(r,'变化',b.entry+' → '+b.exit);text(r,'期待与回收',b.expect);
+ for(const [k,s] of Object.entries(P.shots)){
+   const n=s.actions.findIndex(a=>a.beat===id);
+   if(n>=0)el(r,'button','看镜头 '+k+' ↗').onclick=()=>goto(k,n);
+ }
+}
+for(const [id,s] of Object.entries(T.scenes)){
+ const r=el(story,'section','','card');el(r,'h3',id+'　'+s.space);el(r,'p',s.framing);
+ const c=s.cast;if(c)text(r,'主角',[c.goal,c.belief,c.obstacle,c.response,c.trace].join(' → '));
+}
+D.waves.forEach((wave,i)=>{
+ el($('work'),'h2','第 '+(i+1)+' 批　·　'+wave.length+' 份独立工单');
+ for(const g of wave){
+   const r=el($('work'),'section','','card');el(r,'h3',g.src+'　/　'+g.routes.map(x=>D.routes[x]).join('、'));
+   text(r,'依赖',g.requires.join('、')||'可独立开始，同一源文件统一维护');
+   for(const k of g.shots){
+     const s=P.shots[k];el(r,'button',k+'　'+(s.name||s.actions[0].cue)+' ↗').onclick=()=>goto(k);
+     if(s.component)text(r,'画材',s.component.preset+(s.component.purpose?'　'+s.component.purpose:''));
+     text(r,'目标',s.why);text(r,'检查',s.test);
+     audienceNotes(r,k);
+     if(D.sound?.[k])text(r,'声音',D.sound[k]);
+     linksAt(r,k);
+   }
+ }
+});
+const [wanted,moment]=location.hash.slice(1).split('/');
+const initial=Math.max(0,K.indexOf(wanted));
+select(initial,P.shots[K[initial]].actions[Number(moment)-1]?Number(moment)-1:0);
+if((wanted==='cuts'||(!wanted&&D.preview))&&cuts.length){
+  const target=cuts.find(c=>c.left===moment);
+  if(target)jumpCut(target);else view('cuts');
+}
+</script></html>

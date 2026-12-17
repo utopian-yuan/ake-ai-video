@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频片场 · 编剧"
+  short_description: "把选题或现稿写成主角的口播，核实证据、独立审稿，交作者亲自定稿"
+  default_prompt: "用 $ake-writer 写作或审改本期口播，保留原稿，请我亲自定稿。"

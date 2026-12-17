@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频片场 · 视频制作"
+  short_description: "按导演分镜统筹六类画面、剪辑与场景声音，复听分轨并核对成片"
+  default_prompt: "用 $ake-production 按本期导演方案和制作工单制作有声分镜并对照实际成片复核。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频片场 · 选题主编"
+  short_description: "独立构思与判断选题，联动试排发布标题、双比例封面和前十五秒"
+  default_prompt: "用 $ake-topic 为视频片场做一轮原创选题，先独立构思，再对照依据与同题作品，告诉我最值得验证的想法和理由。"

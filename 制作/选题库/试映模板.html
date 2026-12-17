@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>视频片场 · 开场试映室</title>
+<style>
+:root{--ink:#193f41;--teal:#135c57;--copper:#9a4627;--muted:#57716c;--line:#cdd4c8;--cream:#fbfaf4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--cream);font:16px/1.65 "PingFang SC",system-ui,sans-serif}
+main{width:min(1160px,93vw);margin:22px auto 58px}
+header,footer,.row,nav,.rail,.topics,.tight{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:0 0 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:.04em}
+.brand img{border-radius:50%;width:48px;height:48px}
+.brand i{display:inline-block;width:1px;background:#a3b1a7;height:19px;transform:rotate(14deg)}
+a{color:var(--teal);text-underline-offset:4px}
+button,textarea,select{font:inherit}button{border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:7px 16px;color:var(--teal);font-weight:600;background:transparent;min-height:40px}
+button:hover{background:#e6eee7}button[aria-pressed=true],.solid{background:var(--teal);color:white;border-color:var(--teal)}
+:focus-visible{outline:3px solid #c66630;outline-offset:3px}
+.topics{gap:0;border-radius:9px;padding:3px;background:#e7ebe2}
+.topics button{border:0;border-radius:7px;padding:5px 18px;font-size:15px}
+.topics button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #3258411f}
+h1,h2,p{margin:0}h1{font:800 clamp(27px,3.5vw,40px)/1.3 "Songti SC",serif;letter-spacing:.01em}
+h2{font-size:18px}.muted,small,footer,.tag{font-size:14px;color:var(--muted)}
+.intro{margin:26px 0 20px}.intro h1{margin-bottom:5px}
+.tight{gap:6px}.rail{gap:8px}.rail button{font-size:14px;padding:6px 12px;min-height:36px}
+nav{gap:21px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+nav button{padding:7px 1px;border:none;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--copper)}
+nav small{margin-left:auto}
+.screen{display:grid;grid-template-columns:minmax(228px,28%) minmax(0,1fr);gap:32px}
+.screen[data-view="stream"],.screen[data-view="card"]{display:block}
+.screen[data-view="stream"] .film{max-width:860px;margin:auto}
+.screen[data-view="stream"] .cover,.screen[data-view="card"] .film{display:none}
+.screen[data-view="card"] .cover{max-width:425px;margin:auto}
+.cover{padding-right:24px;border-right:1px solid var(--line)}
+.screen[data-view="card"] .cover{padding:0;border:0}
+.thumb{display:flex;align-items:center;justify-content:center;min-height:246px;margin:14px auto}
+.thumb img{display:block;width:174px;max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 16px -8px #263e3755}
+.thumb img.wide{width:264px}
+.posterTitle{font-size:19px;line-height:1.45;font-weight:650;text-wrap:pretty;overflow-wrap:anywhere}
+.video{position:relative;width:100%;overflow:hidden;background:#0c3535;border-radius:10px;aspect-ratio:16/9}
+video{display:block;width:100%;height:100%;object-fit:contain}
+.film .rail{margin-top:12px}.film .rail a{margin-left:auto;font-size:14px}
+.inspect{border-top:1px solid var(--line);margin-top:23px;padding-top:12px}
+.tag{color:var(--copper);font-weight:650;letter-spacing:.04em}
+details{margin-top:12px;padding:10px 0}summary{cursor:pointer;font-weight:650;color:var(--teal)}
+details[open] summary{margin-bottom:16px}
+.tinker{display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+select{background:#fff;border:1px solid #abbcb5;padding:6px 12px;border-radius:6px;color:var(--teal)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}td,th{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th:first-child{width:104px}td:nth-child(2){border-right:1px solid var(--line)}
+dl{display:grid;grid-template-columns:6em 1fr;gap:9px 12px;margin:18px 0}dt{font-weight:650;color:var(--copper)}dd{margin:0}
+.makeNotes{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:#fffefb;margin-top:12px;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding-top:15px;margin-top:20px}
+@media(max-width:760px){
+ main{width:92vw;margin-top:12px}header{gap:10px;padding-bottom:10px}.brand{font-size:17px}.brand img{width:38px;height:38px}
+ .topics button{padding:5px 11px;min-height:34px}.intro{margin:15px 0 10px;gap:10px}
+ .intro .muted{font-size:13px}.intro h1{margin-bottom:0}nav{gap:15px;margin-bottom:12px}nav button{font-size:15px}nav small{display:none}
+ .screen{display:block}.screen[data-view="both"] .cover{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:16px;margin-bottom:16px;align-items:center}
+ .screen[data-view="both"] .cover.w{grid-template-columns:42% minmax(0,1fr)}
+ .cover{padding:0;border:none}.thumb{margin:12px 0;min-height:0}.screen[data-view="both"] .thumb{grid-row:1/3;grid-column:1;margin:0}
+ .posterTitle{font-size:16px;line-height:1.45}.cover .rail button{padding:3px 8px;min-height:34px;font-size:13px}
+ .rail{gap:6px}.film .rail button{padding:4px 9px}.film .rail a{font-size:13px}
+ .inspect{margin-top:12px}.tinker{gap:10px}.tinker select{font-size:15px;padding:6px 8px}
+ table{font-size:14px}td,th{padding:8px 6px}th:first-child{width:52px}dl{grid-template-columns:4.4em 1fr;font-size:15px}
+}
+@media(max-width:400px){.brand{font-size:16px;gap:8px}.topics{width:100%}.topics button{flex:1}h1{font-size:26px}.rail button{font-size:13px;padding:4px 7px}.film .rail a{margin-left:0}.intro .muted{display:none}}
+.player{display:flex;gap:12px;align-items:center;padding-top:11px}
+.player input{flex:1 1 0;min-width:0;accent-color:var(--teal)}
+.player output{font:13px ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+.player button{min-height:35px;font-size:14px;padding:4px 12px}
+video{cursor:pointer}
+</style></head>
+<body><main>
+<header>
+<div class="brand">视频片场<i></i>开场试映室</div>
+<div id="tabs" class="topics" role="group" aria-label="试映题目"></div>
+</header>
+<section class="row intro">
+<div><h1>你会接着看吗？</h1><p class="muted">先看一遍，记住自己想追问的那件事。再换另一版。</p></div>
+<div class="rail"><button id="a">整套 A</button><button id="b">整套 B</button></div>
+</section>
+<nav aria-label="观看方式">
+<button data-view="both">封面和开头</button><button data-view="stream">直接刷到</button><button data-view="card">只看封面</button>
+<small id="status"></small>
+</nav>
+<section class="screen" data-view="both" id="screen">
+<div class="cover" id="cover">
+<div class="rail"><button id="tall">主页 3:4</button><button id="wide">分享 4:3</button></div>
+<div class="thumb"><a id="big" target="_blank" rel="noopener"><img alt="点开查看原尺寸封面" id="poster"></a></div>
+<p class="posterTitle" id="headline"></p>
+</div>
+<div class="film">
+<div class="video"><video id="v" playsinline muted preload="auto" aria-label="无声开头带字幕"></video></div>
+<div class="player"><button id="toggle" class="solid">播放</button><input id="scrub" type="range" min="0" max="449" value="0" step="1" aria-label="逐帧进度"><output id="clock"></output></div>
+<div class="rail"><button id="play">从头播放</button><button id="early">停在 2 秒</button><button id="payoff">关键变化</button><button id="end">末帧</button><a id="movie" target="_blank" rel="noopener">原片 ↗</a></div>
+</div>
+</section>
+<section class="inspect">
+<div class="row"><span class="tag" id="mix"></span><small>无声草排 · 未立项</small></div>
+<details id="custom"><summary>单独替换标题、封面或开头</summary>
+<div class="tinker">
+<label>标题 <select id="text"><option>A</option><option>B</option></select></label>
+<label>封面 <select id="image"><option>A</option><option>B</option></select></label>
+<label>开头 <select id="clip"><option>A</option><option>B</option></select></label>
+<button id="swap">只换开头</button>
+</div>
+<p class="muted">一次换一项，观察哪里影响了预期。混合搭配只供试验，不会改写提案。</p>
+</details>
+<details><summary>记下你看到的内容</summary>
+<p>只看封面猜会发生什么。跳过封面看两秒，能指出什么在变吗？看完试着复述依据，还有什么想知道？</p>
+<textarea class="makeNotes" id="note" rows="3" aria-label="本组合观察" placeholder="记下第一次困惑的时间、当时的猜测，以及哪一处让你改了主意。"></textarea>
+<div class="row"><small>切换版本会保留当前页内笔记，关闭或刷新前可下载。</small><button id="save">下载本轮笔记</button></div>
+</details>
+<details id="editor"><summary>看完再展开主编意见</summary>
+<p id="decision"></p><table><thead><tr><th>对照</th><th>A</th><th>B</th></tr></thead><tbody id="rows"></tbody></table>
+<dl id="reason"></dl>
+</details>
+</section>
+<footer><a href="../选题会.html">回到选题会</a><a href="导演交接.json">查看交接单</a><span>本机试映 · 不统计点击或观看数据</span></footer>
+</main>
+<script type="application/json" id="input">%%INPUT%%</script>
+<script>
+const $=id=>document.getElementById(id),input=JSON.parse($('input').textContent),keys=Object.keys(input),video=$('v');
+let topic=keys[0],wide=false,view='both',notes={},where='',path='';
+function E(name,text){const e=document.createElement(name);e.textContent=text;return e}
+function on(el,v){el.setAttribute('aria-pressed',String(v))}
+const route=()=>$('clip').value;
+const point=v=>input[topic].actions[v][input[topic].topic[v].兑现-1][1];
+function freeze(at){
+ video.pause();
+ const src=path;
+ const action=()=>{if(src===path)video.currentTime=Math.max(0,Math.min(at,video.duration-.025))};
+ if(video.readyState>=1)action();else video.addEventListener('loadedmetadata',action,{once:true});
+}
+function refresh(){
+ const t=input[topic].topic, v=route(), a=$('text').value,b=$('image').value;
+ const f=topic+'/'+v+'/开头.mp4', duration=input[topic].actions[v].at(-1)[2]/30;
+ for(const m of document.querySelectorAll('nav button'))on(m,m.dataset.view===view);
+ $('screen').dataset.view=view;
+ for(const tab of $('tabs').children)on(tab,tab.dataset.key===topic);
+ $('poster').className=wide?'wide':'';$('cover').classList.toggle('w',wide);
+ on($('tall'),!wide);on($('wide'),wide);
+ on($('a'),a===b&&b===v&&a==='A');on($('b'),a===b&&b===v&&a==='B');
+ $('headline').textContent=t[a].发布标题;
+ const image=topic+'/'+b+'/'+(wide?'封面-分享卡片-4x3.png':'封面-个人主页-3x4.png');
+ $('big').href=image;$('poster').src=image;
+ $('status').textContent=t.素材性质+'　/　'+duration+' 秒　/　字幕';
+ if(f!==path){
+  video.pause();path=f;
+  video.src=path;video.load();$('movie').href=path;
+  $('scrub').max=input[topic].actions[v].at(-1)[2]-1;
+  $('scrub').value=0;
+  $('clock').textContent='0.0 / '+duration+'s';
+ }
+ if(view==='card')video.pause();
+ const desc=(view==='stream'?'直接刷到':(wide?'分享':'主页')+' · 标题 '+a+' · 封面 '+b)+(view==='card'?'':' · 开头 '+v);
+ $('mix').textContent=desc;
+ where=t.栏目+' / '+t.底图+' / '+desc;
+ $('note').value=notes[where]||'';
+ $('editor').open=false;
+ $('decision').textContent=t.建议?'我会先试 '+t.建议+'。'+t.理由:'本轮都保留。'+t.理由;
+ const tab=$('rows');tab.replaceChildren();
+ for(const name of ['发布标题','封面','第一眼','开头','看到','误读']){
+  const tr=document.createElement('tr');tr.append(E('th',name==='看到'?'核对点':name));
+  for(const u of ['A','B']){
+   const td=E('td',t[u][name]);
+   if(name==='看到')td.prepend(E('strong',((point(u)-1)/30).toFixed(1)+' 秒　'));
+   tr.append(td)
+  }
+  tab.append(tr)
+ }
+ const dl=$('reason');dl.replaceChildren();
+ for(const [k,s] of [['原提案',input[topic].question],['保留的问题',t.约定],['证据边界',t.边界],['后面接什么',t.下文]]){
+  dl.append(E('dt',k),E('dd',s))
+ }
+}
+function choose(v){
+ for(const id of ['text','image','clip'])$(id).value=v;
+ refresh()
+}
+for(const id of keys){
+ const t=input[id].topic,btn=E('button',t.底图);
+ btn.dataset.key=id;btn.onclick=()=>{topic=id;choose('A')};$('tabs').append(btn);
+}
+$('a').onclick=()=>choose('A');$('b').onclick=()=>choose('B');
+$('tall').onclick=()=>{wide=false;refresh()};$('wide').onclick=()=>{wide=true;refresh()};
+for(const id of ['text','image','clip'])$(id).onchange=refresh;
+$('swap').onclick=()=>{$('clip').value=route()==='A'?'B':'A';refresh()};
+for(const el of document.querySelectorAll('nav button')){
+ el.onclick=()=>{view=el.dataset.view;refresh();if(view==='stream')freeze(0)}
+}
+$('play').onclick=()=>{video.currentTime=0;video.play()};
+$('toggle').onclick=video.onclick=()=>{if(video.paused)video.play();else video.pause()};
+video.onplay=()=>{$('toggle').textContent='暂停'};
+video.onpause=()=>{$('toggle').textContent='播放'};
+video.ontimeupdate=()=>{
+ if(!Number.isFinite(video.duration))return;
+ $('scrub').value=Math.floor(video.currentTime*30);
+ $('clock').textContent=video.currentTime.toFixed(1)+' / '+Math.round(video.duration*10)/10+'s';
+};
+$('scrub').oninput=()=>freeze((Number($('scrub').value)+.5)/30);
+$('early').onclick=()=>freeze(2);
+$('payoff').onclick=()=>freeze((point(route())-.5)/30);
+$('end').onclick=()=>freeze(Infinity);
+$('note').oninput=()=>{notes[where]=$('note').value};
+$('save').onclick=()=>{
+ const content=Object.entries(notes).filter(([,s])=>s.trim()).map(([key,s])=>key+'\n'+s.trim()).join('\n\n');
+ if(!content){$('note').focus();return}
+ const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=UTF-8'}));
+ const a=document.createElement('a');a.href=url;a.download='开场试映笔记.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+const opts=location.hash.slice(1).split('/');
+if(keys.includes(opts[0]))topic=opts[0];
+if(['card','stream'].includes(opts[2]))view=opts[2];
+choose(opts[1]==='B'?'B':'A');
+</script></body></html>

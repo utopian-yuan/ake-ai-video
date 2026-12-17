@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "asOf": "2026-01-01",
+  "groups": [
+    {
+      "id": "peer",
+      "name": "同行",
+      "role": "A",
+      "rule": "看作品的表达方法，使用原作前确认许可。"
+    },
+    {
+      "id": "ask",
+      "name": "问题",
+      "role": "B",
+      "rule": "核对提问语境，个例不能代表人群。"
+    },
+    {
+      "id": "doc",
+      "name": "资料",
+      "role": "C",
+      "rule": "回到原文，按版本和实验范围限定结论。"
+    },
+    {
+      "id": "idea",
+      "name": "观察",
+      "role": "D",
+      "rule": "记录待验证的猜想。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "dy",
+      "group": "peer",
+      "name": "抖音",
+      "ref": "https://www.douyin.com",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "看作品的表达方法，使用原作前确认许可。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "bi",
+      "group": "peer",
+      "name": "哔哩哔哩",
+      "ref": "https://www.bilibili.com",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "看作品的表达方法，使用原作前确认许可。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "yt",
+      "group": "peer",
+      "name": "YouTube",
+      "ref": "https://www.youtube.com",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "看作品的表达方法，使用原作前确认许可。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "wx",
+      "group": "peer",
+      "name": "作者网站",
+      "ref": "https://aitanyan.com/videos/",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "看作品的表达方法，使用原作前确认许可。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "v2",
+      "group": "ask",
+      "name": "V2EX",
+      "ref": "https://www.v2ex.com",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "核对提问语境，个例不能代表人群。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "issues",
+      "group": "ask",
+      "name": "Codex 问题单",
+      "ref": "https://github.com/openai/codex/issues",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "核对提问语境，个例不能代表人群。",
+      "explore": [
+        "compare"
+      ],
+      "candidate": {
+        "repo": "openai/codex",
+        "docs": "https://github.com/openai/codex/issues"
+      }
+    },
+    {
+      "id": "ask",
+      "group": "ask",
+      "name": "Ask HN",
+      "ref": "https://news.ycombinator.com/ask",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "核对提问语境，个例不能代表人群。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "so",
+      "group": "ask",
+      "name": "Stack Overflow",
+      "ref": "https://stackoverflow.com",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "核对提问语境，个例不能代表人群。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "qa",
+      "group": "ask",
+      "name": "AI Stack Exchange",
+      "ref": "https://ai.stackexchange.com",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "核对提问语境，个例不能代表人群。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "releases",
+      "group": "doc",
+      "name": "Codex 版本记录",
+      "ref": "https://github.com/openai/codex/releases",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ],
+      "candidate": {
+        "repo": "openai/codex",
+        "docs": "https://github.com/openai/codex/releases"
+      }
+    },
+    {
+      "id": "openai",
+      "group": "doc",
+      "name": "OpenAI",
+      "ref": "https://openai.com/news/",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "deepmind",
+      "group": "doc",
+      "name": "Google DeepMind",
+      "ref": "https://deepmind.google/blog/",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "qwen",
+      "group": "doc",
+      "name": "Qwen",
+      "ref": "https://qwen.ai",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "hf",
+      "group": "doc",
+      "name": "Hugging Face",
+      "ref": "https://huggingface.co/blog",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "deepseek",
+      "group": "doc",
+      "name": "DeepSeek",
+      "ref": "https://api-docs.deepseek.com/zh-cn/updates/",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "arxiv",
+      "group": "doc",
+      "name": "arXiv",
+      "ref": "https://arxiv.org",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ],
+      "candidate": {
+        "docs": "https://arxiv.org",
+        "feeds": [
+          "https://rss.arxiv.org/rss/cs.AI",
+          "https://rss.arxiv.org/rss/cs.CL"
+        ]
+      }
+    },
+    {
+      "id": "papers",
+      "group": "doc",
+      "name": "论文索引",
+      "ref": "https://huggingface.co/papers",
+      "kind": "网页",
+      "look": "寻找可核对的原始材料",
+      "limit": "回到原文，按版本和实验范围限定结论。",
+      "explore": [
+        "compare"
+      ]
+    },
+    {
+      "id": "inbox",
+      "group": "idea",
+      "name": "本机随想",
+      "ref": "manual:inbox",
+      "kind": "手记",
+      "look": "寻找可核对的原始材料",
+      "limit": "记录待验证的猜想。",
+      "explore": [
+        "compare"
+      ]
+    }
+  ]
+}

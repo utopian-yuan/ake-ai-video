@@ -1,0 +1,4 @@
+interface:
+  display_name: "主角 · 三维表演"
+  short_description: "排练主角的眼神、肢体、道具接触与对白口型，复查烘焙后的动作"
+  default_prompt: "用 $ake-blender 给主角排一段表演，按实际台词和道具安排眼神、口型与接触，先看连续试镜。"

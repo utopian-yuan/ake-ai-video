@@ -1,0 +1,9 @@
+{
+  "name": "ake-cover",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "monaco-editor": "0.55.1",
+    "playwright-core": "1.63.0"
+  }
+}

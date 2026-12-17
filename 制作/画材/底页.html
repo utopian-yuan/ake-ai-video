@@ -1,0 +1,27 @@
+<!-- AKE GENERATED --><!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>
+:root{--font:"PingFang SC","Hiragino Sans GB",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f9edd8;width:1920px;height:1080px;overflow:hidden;font-family:var(--font)}
+svg,canvas,img{display:block;position:absolute;inset:0;width:1920px;height:1080px}
+img{object-fit:contain}path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<canvas width="1920" height="1080"></canvas>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" id="stage"></svg>
+<script type="application/json" id="config">/* CONFIG */</script>
+<script>
+'use strict'
+const cfg=JSON.parse(document.getElementById('config').textContent)
+const stage=document.getElementById('stage')
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+function turn({actions,active}){
+  const i=actions.indexOf(active),[from,to]=cfg.turns[i]
+  return {from,to,u:active.p,i}
+}
+function textNode(s,x,y,size,color){
+ const n=document.createElementNS(stage.namespaceURI,'text')
+ Object.entries({x,y,'font-size':size,fill:color,'data-label':'','font-weight':600}).forEach(([k,v])=>n.setAttribute(k,v))
+ n.textContent=s;stage.append(n);return n
+}
+/* SCRIPT */
+</script></html>

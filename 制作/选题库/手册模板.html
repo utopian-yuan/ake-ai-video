@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>选题手册 · 视频片场</title>
+<style>
+:root{--ink:#15383c;--muted:#526967;--orange:#b63a18;--blue:#104394;--hair:#d8dcd1;--paper:#fffdf6;--wash:#f3f4ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.68 "PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #3675c7;outline-offset:2px}
+#reader{height:100vh;height:100dvh;max-width:1500px;margin:auto;display:flex;flex-direction:column}
+header{padding:22px 3.3% 0;background:var(--paper);border-bottom:1px solid var(--hair)}
+#mast,.line,nav,.routes,.groups{display:flex;align-items:center}
+#mast{gap:16px}
+#mast img{border-radius:50%;height:60px;width:60px;object-fit:cover}
+h1,h2,h3,p,blockquote{margin:0}
+h1{font-size:24px;line-height:1.3;letter-spacing:.04em;font-weight:800}
+h1 span{font-weight:500;font-size:.72em;letter-spacing:.03em;display:inline-block;border-left:1px solid #aebdb5;margin-left:14px;padding-left:14px}
+#mast p{font-size:13px;color:var(--muted);margin-top:4px}
+form{position:relative;margin-left:auto;width:min(28vw,350px)}
+form svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+input{width:100%;border:1px solid #b5c1b9;background:#fffefa;padding:10px 12px 10px 39px;border-radius:9px;font-size:15px;line-height:1.5}
+nav{gap:30px;padding-top:14px}
+nav button{padding:9px 0 12px;border-bottom:3px solid transparent;font-size:16px;font-weight:600;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--orange)}
+nav button:hover,#open:hover{color:var(--orange)}
+nav small{font:13px ui-monospace,monospace;opacity:.85;margin-left:8px}
+#date{margin-left:auto;color:var(--muted);font-size:12px}
+main{display:grid;grid-template-columns:clamp(318px,29%,428px) 1fr;min-height:0;flex:1}
+aside{display:flex;flex-direction:column;min-height:0;background:#f7f6ed;border-right:1px solid var(--hair)}
+.line{justify-content:space-between;gap:8px;padding:18px 7%;border-bottom:1px solid var(--hair)}
+select{max-width:84%;font-size:15px;border:0;background:transparent;white-space:nowrap;text-overflow:ellipsis;min-width:0;font-weight:600}
+#count{color:var(--muted);font-size:13px;white-space:nowrap}
+#list,article{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bac7bc transparent}
+#open{display:none}
+#list button{display:block;width:100%;position:relative;padding:16px 8%;text-align:left;border-bottom:1px solid #dfdfd5;line-height:1.5;overflow-wrap:anywhere}
+#list button:hover{background:#edeede}
+#list button[aria-current=true]{background:#e4ece4;box-shadow:inset 4px 0 var(--ink)}
+#list small{display:block;color:var(--muted);font-size:12px;letter-spacing:.03em;margin-bottom:5px}
+#list button[aria-current=true] small{color:#245a4d}
+#list strong{font-size:15px;font-weight:550}
+#list button[aria-current=true] strong{font-weight:750}
+article{min-width:0;overflow-wrap:anywhere}
+#page{max-width:930px;margin:0 auto;padding:clamp(26px,3vw,50px) 6.6% 62px}
+.meta{color:var(--orange);font-size:13px;font-weight:650;letter-spacing:.06em;display:flex;gap:12px;align-items:center;margin-bottom:13px}
+.meta:before{content:"";width:24px;height:2px;background:var(--orange)}
+h2{font:750 clamp(27px,2.55vw,39px)/1.38 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.005em;text-wrap:balance}
+.lead{margin:12px 0 22px;color:var(--muted);font-size:15px}
+.box{border-left:3px solid #cf5424;padding:15px 21px;background:#f8f1e0;margin:23px 0 20px;line-height:1.6}
+.box b,.box a{font-size:13px;display:inline-block;letter-spacing:.02em}
+.box blockquote{font-size:19px;font-weight:550;margin:4px 0}
+.box .muted{font-size:14px;font-weight:400;margin-top:7px}
+.muted{color:var(--muted)}
+.lineitem{display:grid;grid-template-columns:102px 1fr;padding:14px 0;border-top:1px solid var(--hair);align-items:baseline;gap:12px}
+.lineitem h3{font-size:14px;font-weight:650;color:#3b5b57}
+.routes{gap:4px 20px;flex-wrap:wrap}
+.routes a{max-width:100%;font-weight:500;font-size:15px}
+.routes a:after{content:" ›";font-weight:600}
+.routes a[target]:after{content:" ↗";font-size:.82em}
+.note{font-size:13px;color:var(--muted);margin-top:4px}
+h3.section{font-size:19px;margin:28px 0 9px}
+.groups{gap:6px;flex-wrap:wrap;margin:16px 0 2px}
+.groups a,.groups button,.clear{background:#edf2ea;color:#294942;padding:5px 11px;font-size:14px;border-radius:6px;text-align:left}
+.groups button:hover,.clear:hover{background:#dfe8db}
+.examples{margin-top:28px;border-top:1px solid var(--hair)}
+.examples .example{padding:10px 0 15px}
+.example h4{margin:6px 0;font-size:19px}
+.example b{font-size:13px;color:var(--orange)}
+.example p{font-size:15px}
+.example .note{font-size:14px}
+.foot{padding-top:18px;margin-top:14px;font-size:13px;letter-spacing:.01em;color:var(--muted)}
+.empty{padding:22px;color:var(--muted)}
+.hide{display:none!important}
+@media(max-width:960px){nav{gap:19px}#date{display:none}.lineitem{grid-template-columns:86px 1fr}#mast p{font-size:12px}#page{padding:30px 5.8% 55px}}
+@media(max-width:760px){
+ #reader{height:auto;min-height:100dvh}
+ header{padding:16px 5% 0}#mast{flex-wrap:wrap;gap:9px 12px}#mast img{width:44px;height:44px}
+ h1{font-size:21px}#mast p{display:none}form{width:100%;margin-top:2px}
+ input{font-size:16px;padding-top:8px;padding-bottom:8px}
+ nav{justify-content:space-between;gap:1px;padding-top:6px}
+ nav button{font-size:14px;line-height:1.3;padding:11px 0}nav small{display:none}
+ main{display:block}#open{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:14px;padding:10px 5%;background:#edf1e8}
+ aside{display:none;border:0;border-bottom:1px solid var(--hair)}aside.expanded{display:flex}
+ .line{padding:12px 5%}#list{max-height:47vh}#list button{padding:11px 5%}
+ #page{padding:24px 5% 36px}h2{font-size:26px}.box{padding:14px 15px;margin:16px 0}
+ .box blockquote{font-size:17px}
+ .lineitem{grid-template-columns:1fr;gap:3px;padding:12px 0}
+ .lineitem h3{font-size:13px;color:#54726b}
+ .routes{gap:5px 15px}.routes a{font-size:15px}
+}
+@media(max-width:380px){nav button{font-size:13px}h2{font-size:24px}#mast img{height:38px;width:38px}}
+</style>
+<div id="reader">
+<header>
+<div id="mast">
+
+<div><h1>视频片场<span>选题手册</span></h1><p>从一个真问题或一条原理出发，让主角多问一句。</p></div>
+<form role="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="m12.4 12.4 5.1 5.1"/></svg>
+<input type="search" autocomplete="off" id="query" aria-label="全库搜索" placeholder="搜索版本、测试、创作者…"></form>
+</div>
+<nav aria-label="切换资料"></nav>
+</header>
+<main>
+<button id="open" aria-controls="sidebar" aria-expanded="false"></button>
+<aside id="sidebar"><div class="line"><select aria-label="按分类筛选" id="filter"></select><span id="count"></span></div><div id="list"></div></aside>
+<article aria-live="polite" tabindex="-1"><div id="page"></div></article>
+</main>
+</div>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), [S,C,K,L]=JSON.parse($('#data').textContent);
+const titles={node:'知识地图',lens:'主角视角',source:'选题来源',creator:'创作者',contrast:'同题对照'};
+const all={node:K.nodes,lens:L.lenses,source:S.sources,creator:C.creators,
+  contrast:L.contrasts.map((c,i)=>({...c,name:c.subject,id:'compare-'+i}))};
+const dict=Object.fromEntries(Object.entries(all).map(([t,rows])=>[t,new Map(rows.map(x=>[x.id,x]))]));
+const item=(t,id)=>dict[t].get(id), group=id=>S.groups.find(x=>x.id===id), branch=id=>K.branches.find(x=>x.id===id);
+const role={B:'真实需求',C:'技术依据',D:'主角视角',A:'同行参考'};
+const platform=id=>item('source',id).name;
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const go=(t,id,label)=>'<a href="#'+t+'/'+id+'">'+esc(label||item(t,id).name)+'</a>';
+const external=(p,s)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(p.startsWith('https://')?p:'../../'+p)+'">'+esc(s)+'</a>';
+const routes=a=>a.length?'<div class="routes">'+a.join('')+'</div>':'';
+const refs=(t,ids,question=false)=>routes(ids.map(id=>go(t,id,question?item(t,id).question:'')));
+const line=(name,html)=>html?'<section class="lineitem"><h3>'+esc(name)+'</h3><div>'+html+'</div></section>':'';
+const note=x=>'<p class="note">'+esc(x)+'</p>';
+const pageHeading=(m,h,p)=>'<div class="meta">'+esc(m)+'</div><h2>'+esc(h)+'</h2><p class="lead">'+esc(p)+'</p>';
+const box=(label,text,hint='')=>'<div class="box">'+label+'<blockquote>'+esc(text)+'</blockquote>'+(hint?'<p class="muted">'+esc(hint)+'</p>':'')+'</div>';
+const nr=(ids)=>refs('node',ids,true);
+const comps=(k,id)=>all.contrast.filter(c=>c.options.some(t=>t[k]===id)).map(c=>c.id);
+const linked=(rows,f)=>rows.filter(f).map(x=>x.id);
+function view(t,x){
+ let s='';
+ if(t==='node'){
+  const b=branch(x.branch),l=item('lens',x.lens);
+  s+=pageHeading(b.name+'　／　'+x.name,x.question,'适合'+b.audience+'。');
+  s+=line('可能的误会',esc(x.guess))+line('看哪一处',esc(x.show))+line('讲到哪里',esc(x.limit));
+  s+=box(go('lens',l.id,'主角视角 · '+l.name+' →'),x.voice||l.voice,'视角试句，尚未定稿。');
+  s+=line('需求线索',refs('source',x.signals)||'<span class="muted">从原理或观察出发，未附实际观众提问。</span>');
+  s+=line('技术资料',refs('source',x.basis));
+  s+=line('同题对照',refs('contrast',comps('node',x.id)));
+  s+=line('同行参考',refs('creator',linked(C.creators,z=>z.tier!=='待核'&&z.nodes.includes(x.id))));
+  s+=line('下一问',nr(x.next));
+  s+=line('同一条主线',refs('node',linked(K.nodes,y=>y.branch===b.id&&y.id!==x.id)));
+  s+='<p class="foot">选题草案 · 这里写的是验证思路。实测以原件为准，进入制作前再比较两个开头。</p>';
+ }else if(t==='lens'){
+  s+=pageHeading('观察视角',x.name,x.when)+box('<b>试着让他问</b>',x.voice);
+  s+=line('他改变了什么',esc(x.change))+line('怎样追问',esc(x.check))+line('何时退场',esc(x.exit));
+  s+=line('代表问题',nr([x.example]))+line('同题对照',refs('contrast',comps('lens',x.id)));
+  s+=line('相近的问题',nr([...new Set([...x.related,...linked(K.nodes,n=>n.lens===x.id&&n.id!==x.example)])]));
+  s+='<h3 class="section">观察员的分寸</h3><p>'+esc(L.premise)+'</p>'+L.principles.map(note).join('');
+ }else if(t==='source'){
+  const g=group(x.group),a=x.candidate;
+  s+=pageHeading(g.role+'　'+role[g.role]+'　／　'+x.kind,x.name,g.rule);
+  if(x.ref.startsWith('creators:')){
+   s+=line('从这里找',refs('creator',linked(C.creators,c=>c.tier!=='待核'&&c.works.some(w=>w.platform===x.id))));
+   s+=line('待复核',refs('creator',linked(C.creators,c=>c.tier==='待核'&&c.works.some(w=>w.platform===x.id))));
+  }else if(!x.ref.startsWith('manual:')){
+   const online=x.ref.startsWith('https://');
+   s+=line('查阅入口',routes([external(x.ref,online?'打开原始页面':'打开本地资料')])+note(online?new URL(x.ref).hostname:x.ref));
+  }else{s+=line('查阅入口','仅手动记录，不接账号。')}
+  s+=line('留意什么',esc(x.look))+line('使用边界',esc(x.limit));
+  if(a)s+=line('接口资料',routes([external(a.docs,'官方说明'),...(a.feeds||[]).map(u=>external(u,u.split('/').pop())),...(a.comments?[external(a.comments,'公开评论说明')]:[])])+note('接口资料仅供查阅。以收件箱本批来源和状态为准。'));
+  s+=line('用这条查证',nr(linked(K.nodes,n=>n.basis.includes(x.id))));
+  s+=line('从这里发问',nr(linked(K.nodes,n=>n.signals.includes(x.id))));
+  s+=line('值得留意',nr(x.explore||[]));
+  s+=line('同题对照',refs('contrast',linked(all.contrast,c=>c.source.includes(x.id))));
+  s+=line('相关创作者',refs('creator',linked(C.creators,c=>c.works.some(w=>w.url===x.ref))));
+ }else if(t==='creator'){
+  s+=pageHeading('同行参考　／　'+x.field+' · '+x.tier,x.name,x.study);
+  s+=x.works.map(w=>line(platform(w.platform),routes([external(w.url,w.title)])+note(w.kind))).join('');
+  if(x.channelId)s+=line('频道',routes([external('https://www.youtube.com/channel/'+x.channelId,'YouTube 频道')])+note(x.channelId));
+  if(x.breakdown)s+=line('镜头研究',routes([external(x.breakdown.replace('片目/','').replace('.json','.html'),'本地导演拆解')]));
+  s+=box('<b>我们可以接着问</b>',x.angle)+line('使用边界',esc(x.limit))+line('回到原理',nr(x.nodes));
+  s+=line('名单索引',refs('source',[...new Set(x.works.map(w=>w.platform))]));
+  s+='<p class="foot">「常看」和「按需」仅表示编辑取舍。待核条目保留用户原链接。</p>';
+ }else{
+  s+=pageHeading('同题对照',x.name,'换个角度，看看要查的证据发生了什么变化。以下都还没有立项。')+line('起点',refs('source',x.source));
+  s+=x.options.map((o,i)=>'<div class="examples"><div class="example"><b>0'+(i+1)+'　'+esc(item('lens',o.lens).name)+'</b><h4>'+esc(o.question)+'</h4><p>'+esc(o.check)+'</p>'+note(o.state)+routes([go('node',o.node),go('lens',o.lens,'看主角的问法')])+'</div></div>').join('');
+ }
+ return s;
+}
+
+const defaults=Object.fromEntries(Object.entries(all).map(([tab,rows])=>[tab,rows[0]?.id||'']));
+const page=$('#page'), list=$('#list'), query=$('#query'), filter=$('#filter'), side=$('#sidebar'), openButton=$('#open');
+const category=(t,x)=>{
+ if(t==='node')return branch(x.branch).name;
+ if(t==='creator')return x.tier+' · '+x.works.map(w=>platform(w.platform)).filter((w,i,a)=>a.indexOf(w)===i).join('、');
+ if(t==='source')return group(x.group).role+' · '+x.kind;
+ if(t==='lens')return '主角 · '+item('node',x.example).name;
+ return '同一件事 · '+x.options.length+' 种问法';
+};
+const sets={
+ node:K.branches.map(b=>[b.name,x=>x.branch===b.id]),
+ source:S.groups.map(g=>[g.role+'　'+g.name,x=>x.group===g.id]).concat([['有接口或订阅说明',x=>!!x.candidate]]),
+ creator:[...['常看','按需','待核'].map(v=>[v,x=>x.tier===v]),...S.sources.filter(s=>s.group==='peer').map(s=>[s.name,x=>x.works.some(w=>w.platform===s.id)]),...[...new Set(C.creators.map(c=>c.field))].map(v=>[v,x=>x.field===v])],
+ lens:[],contrast:[]};
+const nav=$('nav');
+nav.innerHTML=Object.keys(titles).map(t=>'<button data-tab="'+t+'">'+titles[t]+'<small>'+all[t].length+'</small></button>').join('')+'<span id="date">配置日期　'+esc(S.asOf)+'</span>';
+function expand(on){
+ side.classList.toggle('expanded',on);
+ openButton.setAttribute('aria-expanded',String(on));
+ openButton.innerHTML='<span>'+esc(query.value.trim()?'全库检索':titles[tab])+'　'+$('#count').textContent+'</span><span>'+(on?'收起目录　−':'展开目录　＋')+'</span>';
+}
+let tab='node',id=defaults.node,results=[];
+const compact=v=>v.toLowerCase().replace(/\s/g,'');
+const rows=Object.entries(all).flatMap(([t,items])=>items.map(x=>({t,x,meta:category(t,x)})));
+const label=r=>r.x.question||r.x.name;
+function show(r){
+ tab=r.t;id=r.x.id;
+ for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
+ for(const el of list.querySelectorAll('button'))el.setAttribute('aria-current',el.dataset.code===tab+'/'+id);
+ page.innerHTML=view(tab,r.x);
+ page.parentNode.scrollTop=0;
+ document.title=r.x.name+' · 视频片场选题手册';
+}
+function draw(forceFirst=false){
+ const term=compact(query.value.trim());
+ if(term){
+  results=rows.filter(r=>compact([r.meta,titles[r.t],r.x.name,r.x.question,r.x.terms,
+    r.x.guess,r.x.show,r.x.limit,r.x.angle,r.x.study,r.x.look,r.x.when,r.x.voice,r.x.check,r.x.field,r.x.change,r.x.exit,
+    ...(r.x.works||[]).map(w=>w.title),...(r.x.options||[]).map(o=>o.question)].join(' ')).includes(term));
+ }else{
+  const pick=sets[tab][filter.value]?.[1];
+  results=rows.filter(r=>r.t===tab&&(!pick||pick(r.x)));
+ }
+ filter.classList.toggle('hide',!!term||!sets[tab].length);
+ $('#count').textContent=results.length+' 条';
+ list.innerHTML=results.map(r=>'<button data-code="'+r.t+'/'+r.x.id+'"><small>'+esc((term?titles[r.t]+' · ':'')+r.meta)+'</small><strong>'+esc(label(r))+'</strong></button>').join('');
+ if(!results.length){
+  list.innerHTML='<div class="empty">没有匹配的条目</div>';
+  page.innerHTML='<h2>没有找到相关资料</h2><p class="lead">可检索「版本」或「测试」。创作者名单默认留空，请按需在本地补充。</p><button class="clear">清空检索</button>';
+ }else{
+  const r=forceFirst?results[0]:(results.find(z=>z.t===tab&&z.x.id===id)||results[0]);
+  show(r);
+  const b=list.querySelector('[aria-current=true]');
+  list.scrollTop=b.offsetTop-list.offsetTop-list.clientHeight*.27;
+ }
+ expand(side.classList.contains('expanded'));
+}
+function loadHash(){
+ const [t,key]=location.hash.slice(1).split('/');
+ const oldT=tab;
+ tab=Object.hasOwn(all,t)?t:'node';
+ id=dict[tab].has(key)?key:defaults[tab];
+ const keep=oldT===tab&&results.some(r=>r.t===tab&&r.x.id===id);
+ if(!keep){
+  query.value='';
+  filter.innerHTML='<option value="">全部'+titles[tab]+'</option>'+sets[tab].map(([n],i)=>'<option value="'+i+'">'+esc(n)+'</option>').join('');
+ }
+ draw();
+ expand(false);
+ window.scrollTo(0,0);
+}
+function jump(code){
+ if(location.hash!=='#'+code)history.pushState(null,'','#'+code);
+ loadHash();
+}
+function reset(t){
+ query.value='';filter.value='';results=[];jump(t+'/'+defaults[t]);
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)reset(b.dataset.tab)};
+list.onclick=e=>{const b=e.target.closest('button');if(b)jump(b.dataset.code)};
+page.onclick=e=>{
+ if(e.target.closest('.clear'))reset(tab);
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();jump(a.hash.slice(1))}
+};
+query.oninput=()=>{
+ if(!query.value.trim()){reset(tab);return}
+ filter.value='';draw(true);expand(true);
+};
+$('form').onsubmit=e=>{e.preventDefault();if(results.length){query.blur();jump(tab+'/'+id)}};
+filter.onchange=()=>draw(true);
+openButton.onclick=()=>{expand(!side.classList.contains('expanded'));if(side.classList.contains('expanded'))list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})};
+window.onhashchange=loadHash;
+window.onkeydown=e=>{
+ if(e.key==='/'&&document.activeElement!==query&&document.activeElement!==filter&&!e.metaKey&&!e.ctrlKey){e.preventDefault();query.focus()}
+ if(e.key==='Escape'){if(query.value)reset(tab);expand(false);query.blur()}
+};
+loadHash();
+</script>
+</html>

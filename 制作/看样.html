@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频片场 · 看样</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#133636;--sub:#526765;--hair:#d4dace;--accent:#ac421a}
+body{margin:0;background:#f8f5eb;color:var(--ink);font:15px/1.55 "PingFang SC",sans-serif}
+main{max-width:1480px;margin:auto;padding:22px 3.6vw 36px}
+header,nav,.line,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin-bottom:18px;justify-content:space-between}
+h1{margin:0;font-size:25px;letter-spacing:-.4px}
+h2{font-size:18px;line-height:1.45;margin:6px 0 12px}
+.brand{font-weight:700;letter-spacing:2px;color:var(--accent);margin-right:14px;font-size:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(315px,1fr);gap:28px}
+.player{position:relative;background:#0c2223;aspect-ratio:16/9;overflow:hidden;border-radius:9px}
+video{display:block;width:100%;height:100%;cursor:pointer}
+.transport{display:flex;align-items:center;gap:10px;margin-top:10px}
+.transport input{flex:1;width:0;min-width:40px;padding:0;accent-color:#196561;cursor:pointer}
+.transport button{padding:5px 10px}
+#box{position:absolute;pointer-events:none;box-shadow:0 0 0 5000px #05141965;border:2px dashed #ffce62}
+nav{margin-top:12px}button,a,select{font:inherit;color:var(--ink);border-radius:6px;padding:7px 13px;background:#fffdf6;border:1px solid #c7d0c4;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#147269;background:#edf1e7}
+.primary{background:#174443;color:white;border-color:#174443}
+.primary:hover{background:#21605c}
+#shots{margin-top:20px;border-top:1px solid var(--hair);max-height:305px;overflow:auto}
+#shots button{display:grid;grid-template-columns:36px 84px 65px 1fr;gap:8px;width:100%;padding:12px 10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0}
+#shots button.current{background:#e0eadf;box-shadow:inset 4px 0 #1e706b}
+#shots button:hover{background:#eee9da}
+strong{color:var(--accent)}
+.small,small,time{font:14px/1.55 "PingFang SC",sans-serif;color:var(--sub)}
+time{font-variant-numeric:tabular-nums}
+aside{min-width:0}
+#detail{padding:0 0 12px;border-bottom:1px solid var(--hair)}
+#detail p{margin:8px 0}
+#flags{border-left:3px solid #bd5e29;background:#f7e7cf;padding:10px 14px;color:#773616;font-size:14px;white-space:pre-line}
+#flags:empty{display:none}
+#marks{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin:14px 0}
+#marks .move{grid-column:1/-1;font-size:14px}
+#marks .live{color:var(--accent);font-weight:650}
+#marks button{flex:auto;font-size:14px;padding:8px 4px}
+label{display:block;margin:14px 0 6px;font-weight:600}
+textarea,input{display:block;font:inherit;border:1px solid #c7d0c4;width:100%;background:#fffdf6;color:var(--ink);border-radius:6px;padding:9px 11px}
+textarea{min-height:76px;resize:vertical}
+summary{cursor:pointer;font-weight:650;font-size:16px}
+details{border-top:1px solid var(--hair);padding-top:14px;margin-top:18px}
+.row{margin-top:14px}.small{margin:10px 0}
+#fallback{padding:8px;background:#f8e4ce}
+#words{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:14px 0}
+#words button{padding:4px 9px}
+#words .closed{box-shadow:inset 0 -3px 0 #bc532b}
+#words .live{background:#174443;color:white}
+#cutTools{border-block:1px solid var(--hair);padding:12px 0;margin-top:14px;overflow-wrap:anywhere}
+#cutTools select{max-width:100%;width:100%;font-weight:650}
+#cutTools .line{gap:6px;margin:8px 0 0}#cutTools button{font-size:14px;padding:6px 10px}
+#cutPlan{margin:10px 0 0}#cutPlan p{margin:4px 0}#cutPlan strong{color:var(--accent)}
+#toggleCuts[aria-expanded=true],#repeat[aria-pressed=true]{background:#174443;color:white}
+@media(max-width:925px){.layout{grid-template-columns:1fr}main{padding:14px}#shots{max-height:186px}.brand{display:block}#shots button{grid-template-columns:26px 66px 52px 1fr;gap:3px}}
+</style>
+<main>
+<header><h1><span class="brand">视频片场</span><span id="title"></span></h1><span id="version" class="small"></span></header>
+<div class="layout">
+<section>
+<div class="player"><video id="video" playsinline preload="metadata"></video><div id="box" hidden></div></div>
+<div class="transport">
+<button id="toggle">播放</button><input id="scrub" type="range" min="1" step="1" value="1" aria-label="按帧定位"><time id="progress"></time>
+<button id="back" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button></div>
+<div id="fallback" hidden>当前浏览器无法播放本地 MP4。请用系统播放器开同版影片，配合下方动作图查看。</div>
+<nav>
+<button class="primary" id="play">回放本镜</button><button id="context">连前后看</button>
+<button id="toggleCuts" hidden aria-controls="cutTools" aria-expanded="false">转场回放</button>
+<button id="focus">标出焦点</button><button id="sound">静音</button><button id="intro">开头 15 秒</button>
+</nav>
+<section id="cutTools" hidden>
+<select id="cutList" aria-label="选择转场"></select>
+<div class="line">
+<button id="edgeOut"></button><button id="edgeIn"></button><button id="pass" hidden>看遮挡</button>
+<button id="pairPlay">连看切点</button><button id="repeat" aria-pressed="false">循环</button>
+</div>
+<div id="cutPlan"></div>
+</section>
+<div id="shots"></div>
+<p class="small">点镜头定位，点关键帧停看。拖动时间轴或逐帧检查切点。整片分别看静音小屏和有声版本。</p>
+</section>
+<aside>
+<div id="detail">
+<div class="line"><strong id="kind"></strong><time id="clock"></time></div>
+<h2 id="action"></h2>
+<div id="info"></div>
+<div id="marks"></div>
+<p id="flags"></p>
+<div class="line"><a id="sheet" target="_blank">本组动作对照图 ↗</a></div>
+</div>
+<label for="observation">本镜观察</label>
+<textarea id="observation" placeholder="时间、看到的变化、卡住的地方和处理结果"></textarea>
+<details><summary>整片观察与记录导出</summary><div id="fields"></div>
+<div class="row"><select id="decision"><option value="">待复核</option><option>返工</option><option>通过</option></select>
+<button id="save" class="primary">导出审看记录</button></div>
+<p class="small">只填写实际看过、听过的内容。选择“通过”仅代表制作自检。导出后核对版本，用下载的同名 JSON 更新本期检查目录，再运行 review。页面不会自动写回，关闭前请导出。</p>
+</details>
+</aside></div></main>
+<script>
+'use strict';
+const {form,rows,movie,title,mode,tag} = __REVIEW_DATA__;
+const $=x=>document.getElementById(x), movieEl=$('video');
+const fmt=f=>((f-1)/30).toFixed(2)+' s';
+const types={whiteboard:'白板',html:'界面',motion:'动画',blender:'表演',screen:'实录',quote:'原文'};
+const add=(parent,name,s)=>{const el=document.createElement(name);el.textContent=s;parent.append(el);return el};
+const scored=rows.some(r=>r.s.soundInfo);
+if(scored){
+  const line=add($('sheet').parentElement.parentElement,'div','工作分轨　');
+  for(const name of ['对白','无对白','配乐','拟音','环境']){
+    const link=add(line,'a',name+' ↗　');
+    link.href='../声音/'+name+'.wav';link.target='_blank';
+    link.onclick=()=>movieEl.pause();
+  }
+}
+$('title').textContent=title;
+const articulation=mode==='sample' && form.dialogue;
+const cueFrame=n=>Math.max(1,Math.min(lastFrame,Math.floor(n.ms[n.closure?0:1]*.03)+1));
+$('version').textContent=(articulation?'有声试镜':tag)+'  /  '+rows.length+' 镜  ·  '+form.video.slice(0,12);
+movieEl.onerror=()=>{$('fallback').hidden=false};
+movieEl.src=movie;
+let active=0, stop=null;
+const lastFrame=rows.at(-1).last;
+const cuts=rows.flatMap((r,i)=>r.s.outgoing?[{...r.s.outgoing,i}]:[]);
+let repeatStart=null;
+const chosen=()=>!$('cutTools').hidden&&cuts[Number($('cutList').value)];
+// While checking a cut the note belongs to the outgoing shot, even after playback crosses it.
+const owner=()=>chosen()?.left||rows[active].id;
+function observation(){
+  if(mode==='sample')return;
+  const c=chosen();
+  document.querySelector('label[for=observation]').textContent=c?'本镜观察 · '+c.left+' → '+c.right+'（记入 '+c.left+'）':'本镜观察';
+  $('observation').value=form.shots[owner()].observation;
+}
+function stopRepeat(){
+  repeatStart=null;
+  $('repeat').setAttribute('aria-pressed','false');$('repeat').textContent='循环';
+}
+function leaveCut(){
+  stopRepeat();
+  $('cutTools').hidden=true;$('toggleCuts').setAttribute('aria-expanded','false');
+  observation();
+}
+function selectCut(index){
+  $('cutTools').hidden=false;$('toggleCuts').setAttribute('aria-expanded','true');
+  $('cutList').value=index;
+  const c=chosen(),[a,b]=c.cut;
+  $('edgeOut').textContent='切前 '+a;$('edgeIn').textContent='切后 '+b;
+  $('pass').hidden=!c.span;
+  $('cutPlan').replaceChildren();
+  for(const [label,body] of [['交出',c.out],['接住',c.land]]){
+    const p=add($('cutPlan'),'p','');add(p,'strong',label+'　');p.append(body);
+  }
+  for(const t of c.details)add($('cutPlan'),'p',t).className='small';
+  show(c.i);jump(a);
+}
+function playCut(loop=false){
+  const c=chosen(),[lo,hi]=c.span||c.cut;
+  const start=Math.max(rows[c.i].first,Math.min(lo,c.cut[0]-23));
+  const end=Math.min(rows[c.i+1].last,Math.max(hi,c.cut[1]+23));
+  jump(start,end,loop);
+}
+cuts.forEach((c,i)=>{
+  const line=(i+1)+' / '+cuts.length+'　'+types[rows[c.i].s.type]+' → '+types[rows[c.i+1].s.type]+'　'+c.title;
+  add($('cutList'),'option',line).value=i;
+});
+$('toggleCuts').hidden=!cuts.length;
+$('toggleCuts').onclick=()=>{
+  if(chosen()){movieEl.pause();leaveCut();return}
+  const next=cuts.findIndex(c=>c.i>=active);
+  selectCut(next===-1?cuts.length-1:next);
+};
+$('cutList').onchange=()=>selectCut($('cutList').selectedIndex);
+$('edgeOut').onclick=()=>go(chosen().cut[0]);
+$('edgeIn').onclick=()=>go(chosen().cut[1]);
+$('pairPlay').onclick=()=>playCut();
+$('pass').onclick=()=>jump(...chosen().span);
+$('repeat').onclick=()=>{if(repeatStart!==null){movieEl.pause();stopRepeat()}else playCut(true)};
+const frame=()=>Math.min(lastFrame,Math.floor(movieEl.currentTime*30)+1);
+$('scrub').max=lastFrame;
+function position(){
+  const f=frame();
+  $('scrub').value=f;
+  $('progress').textContent=fmt(f);
+  if(articulation){
+    const ms=(f-.5)*1000/30;
+    const cue=articulation.findIndex(n=>cueFrame(n)===f);
+    const current=cue>=0?cue:articulation.findIndex(n=>ms>=n.ms[0]&&ms<n.ms[2]);
+    $('words').querySelectorAll('button').forEach((b,i)=>{
+      b.classList.toggle('live',i===current);
+    });
+  }
+  if(f<rows[active].first||f>rows[active].last){
+    show(rows.findIndex(row=>row.last>=f));
+  }
+  focusAt(f);
+}
+function focusAt(f){
+  const {s,id}=rows[active],moves=s.actions||[s];
+  const i=Math.max(0,moves.findLastIndex(a=>a.keys[0]<=f));
+  const [x,y,w,h]=moves[i].focus;
+  Object.assign($('box').style,{left:x/19.2+'%',top:y/10.8+'%',width:w/19.2+'%',height:h/10.8+'%'});
+  $('marks').querySelectorAll('.move').forEach((m,j)=>m.classList.toggle('live',j===i));
+  const part=form.shots[id].sheets?.[i]??(Math.floor(active/4)+1);
+  $('sheet').href=mode+'-动作-'+part+'.jpg';
+}
+function go(f){
+  f=Math.min(lastFrame,Math.max(1,f));
+  show(rows.findIndex(row=>row.last>=f));
+  jump(f);
+}
+$('scrub').oninput=e=>{leaveCut();go(Number(e.target.value))};
+$('back').onclick=()=>go(frame()-1);
+$('next').onclick=()=>go(frame()+1);
+$('toggle').onclick=movieEl.onclick=()=>{
+  stop=null;leaveCut();
+  if(movieEl.paused)movieEl.play().catch(()=>{$('fallback').hidden=false});
+  else movieEl.pause();
+};
+movieEl.onpause=()=>{$('toggle').textContent='播放'};
+movieEl.ontimeupdate=position;
+movieEl.onseeked=position;
+function jump(f,end=null,loop=false){
+  movieEl.pause();stop=end;
+  stopRepeat();
+  if(loop){
+    repeatStart=f;$('repeat').setAttribute('aria-pressed','true');$('repeat').textContent='停止循环';
+  }
+  movieEl.currentTime=(f-.5)/30;
+  if(end!=null) movieEl.play().catch(()=>{$('fallback').hidden=false});
+}
+function show(i){
+  active=i;
+  const {id,first,last,label,s,extra}=rows[i], row=form.shots[id];
+  [...$('shots').children].forEach((b,j)=>b.classList.toggle('current',j===i));
+  $('kind').textContent=String(i+1).padStart(2,'0')+'  /  '+types[s.type]+'  ·  '+id;
+  $('clock').textContent=fmt(first)+' — '+fmt(last+1);
+  $('action').textContent=label;
+  $('info').replaceChildren();
+  for(const [k,v] of [['选材',s.why],['之前',s.before],['结果',s.after],['承接',s.handoff],['声音',s.soundInfo],['检查',s.test],['静读',s.read],['出处',s.source],['边界',s.proves]]){
+    if(!v)continue;
+    const line=add($('info'),'p','');add(line,'strong',k+'　');line.append(v);
+  }
+  $('marks').replaceChildren();
+  for(const a of s.actions||[s]){
+    if(a.move)add($('marks'),'div',a.beat+'　'+a.move).className='move';
+    a.keys.forEach((f,j)=>{const b=add($('marks'),'button',['前','「'+a.cue+'」','后'][j]+' '+fmt(f));b.onclick=()=>{leaveCut();jump(f)}});
+  }
+  $('flags').textContent=[...row.flags,...extra].join('\n');
+  observation();
+  focusAt(first);
+}
+rows.forEach(({first,id,s,label},i)=>{
+  const b=add($('shots'),'button','');
+  add(b,'strong',String(i+1).padStart(2,'0'));add(b,'time',fmt(first));add(b,'span',types[s.type]);add(b,'span',label);
+  b.onclick=()=>{leaveCut();show(i);jump(first)};
+});
+$('observation').oninput=e=>{form.shots[owner()].observation=e.target.value};
+$('play').onclick=()=>{leaveCut();const r=rows[active];jump(r.first,r.last)};
+$('context').onclick=()=>{leaveCut();const r=rows[active];jump(Math.max(r.first-24,1),Math.min(r.last+24,rows.at(-1).last))};
+$('intro').onclick=()=>{leaveCut();show(0);jump(1,Math.min(450,rows.at(-1).last))};
+$('sound').onclick=()=>{movieEl.muted=!movieEl.muted};
+movieEl.onvolumechange=()=>{$('sound').textContent=movieEl.muted?'恢复声音':'静音'};
+let raf;
+movieEl.onplay=()=>{
+  $('toggle').textContent='暂停';
+  cancelAnimationFrame(raf);
+  function tick(){
+    if(movieEl.paused)return;
+    position();
+    if(stop!=null && movieEl.currentTime>=stop/30){
+      if(repeatStart!==null){movieEl.currentTime=(repeatStart-.5)/30}
+      else{jump(stop);return}
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+};
+movieEl.onended=()=>{if(repeatStart!==null)jump(repeatStart,stop,true)};
+$('focus').onclick=()=>{$('box').hidden=!$('box').hidden;$('focus').textContent=$('box').hidden?'标出焦点':'隐藏焦点'};
+for(const [k,label] of Object.entries({reviewer:'审看者与方式',opening:'跳过封面，第一句知道看什么吗？几秒能讲出接下来要看什么？',story:'中途点进来能找到位置吗？哪一秒亲眼看到原件或答案？',mute:'小屏静音，来得及看清并判断吗？',listen:'开声复听，在哪一秒希望旁白停下来？',covers:'双封面缩图'})){
+  if(!(k in form))continue;
+  const l=add($('fields'),'label',label);l.htmlFor=k;
+  const field=add($('fields'),k==='reviewer'?'input':'textarea','');field.id=k;field.value=form[k];
+  if(k==='listen')field.placeholder='记下时间、画面与听见的声源。谁在说话？留白时能看见想看的动作吗？字幕是否还在抢读？';
+  if(k==='opening')field.placeholder='先按初次观看的理解复述，之后再对照导演意图。找不到主题时记第一次困惑的时间。';
+  if(k==='story')field.placeholder='换章后如何认出当前位置？说到具体人、事、作品时，哪一镜看到它？哪里只有解释？';
+  field.oninput=()=>{form[k]=field.value};
+}
+$('decision').value=form.decision;
+if(mode==='sample'){
+  document.querySelector('details').remove();
+  $('observation').remove();
+  const notice=document.querySelector('label[for=observation]');
+  notice.textContent='回看示例 · 仅供定位，未登记审看结果';
+  if(cuts.length){
+    notice.textContent='转场回看示例 · 仅供定位，不记录审看结果。';
+    $('sheet').hidden=true;
+  }
+  if(articulation){
+    notice.textContent='有声试镜 · 点字定位口型，橙线表示先合唇。可按左右方向键逐帧查看。';
+    $('intro').textContent='从头播放';
+    const slow=add(document.querySelector('nav'),'button','半速回看');
+    slow.onclick=()=>{
+      movieEl.playbackRate=movieEl.playbackRate===1 ? .5 : 1;
+      slow.textContent=movieEl.playbackRate===1?'半速回看':'恢复原速';
+    };
+    const list=document.createElement('div');list.id='words';$('shots').before(list);
+    for(const [i,n] of articulation.entries()){
+      const b=add(list,'button',n.char);
+      const f=cueFrame(n);
+      if(n.closure)b.className='closed';
+      if(i && n.ms[0]-articulation[i-1].ms[2]>=130)b.style.marginLeft='9px';
+      b.title=n.pinyin+' · 第 '+f+' 帧';
+      b.onclick=()=>go(f);
+    }
+    document.addEventListener('keydown',e=>{
+      if(e.target===$('scrub')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();go(frame()+(e.key==='ArrowLeft'?-1:1));
+    });
+  }
+}
+else $('save').onclick=()=>{
+  form.decision=$('decision').value;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(form,null,2)],{type:'application/json'}));
+  link.download=mode+'-审看.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+show(0);position();
+if(cuts.length&&(location.hash.startsWith('#cuts')||mode==='sample')){
+  const k=location.hash.split('/')[1];
+  const init=()=>selectCut(Math.max(0,cuts.findIndex(c=>c.left===k)));
+  if(movieEl.readyState) init();else movieEl.addEventListener('loadedmetadata',init,{once:true});
+}
+</script></html>

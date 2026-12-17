@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频片场 · 自适应导演"
+  short_description: "按观众期待设计叙事节拍、主角表演、跨场转场与声音，生成分镜板和工单"
+  default_prompt: "用 $ake-director 把这篇定稿排成可审阅的分镜，保留口播原文，说明何时让主角出镜、切镜前后观众看哪里。"

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频片场 · 对稿</title>
+<style>
+:root{--ink:#17384a;--muted:#536868;--paper:#fbf8ef;--clay:#a23d23;--turq:#13675e;--line:#cbd4c7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "PingFang SC","Microsoft Yahei",sans-serif}h1,h2,h3,p{margin:0}a{color:var(--turq);text-underline-offset:4px}
+header,main,footer,.bar{max-width:1170px;margin:auto;padding:0 32px}
+header{margin-top:36px}header p,footer,.key,small{font-size:14px;color:var(--muted)}
+header p:first-child{letter-spacing:2px;font-weight:bold;color:var(--clay)}h1{font-size:clamp(27px,4vw,46px);line-height:1.3;letter-spacing:-.8px;margin:10px 0}
+nav{position:sticky;top:0;background:#fbf8effa;border-block:1px solid var(--line);z-index:2;margin-top:26px}
+.bar,div.cmd,.pair,.navend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{padding-block:12px;justify-content:space-between}
+button,select{font:inherit;border:1px solid var(--line);color:var(--ink);border-radius:6px;background:#fffdf6;padding:6px 13px;cursor:pointer}button[aria-pressed=true],button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.38;cursor:default}select{max-width:100%}
+h2{font-size:27px;font-family:"Songti SC",serif}section{padding:28px 0 18px;border-bottom:1px solid var(--line);scroll-margin-top:118px}
+strong{color:var(--clay)}.reason{padding:10px 0 16px;color:var(--turq);max-width:66ch;font-size:17px}
+.pair{align-items:start;gap:0;display:grid;grid-template-columns:1fr 1fr}.col{padding-right:28px;min-width:0}.col:nth-child(2){border-left:1px solid var(--line);padding:0 0 0 30px}
+h3{color:var(--muted);font-weight:600;font-size:15px;margin:7px 0 16px}.col:last-child h3{color:var(--clay)}
+.col p{font-size:17px;margin:0 0 .78em;line-height:1.83;overflow-wrap:anywhere}
+body.read .col p{font-size:19px}body.read main{max-width:810px}body.read .reason,body.read .col:first-child,body.read h3,body.read .aside{display:none}
+body.read .pair{display:block}body.read .col:nth-child(2){padding:18px 0 0;border:0}
+.navend{justify-content:space-between;margin-block:20px}footer{padding-block:23px}
+em{font-style:normal;color:var(--clay);margin-right:13px;font-size:19px;font-family:Arial,sans-serif}
+.aside{font-size:15px;border-left:3px solid var(--clay);padding-left:13px;margin:12px 0;color:var(--muted)}
+@media(max-width:720px){header,main,footer,.bar{padding-inline:17px}header{margin-top:20px}.bar{gap:7px;padding-block:9px}.pair{display:block}.col,.col:nth-child(2){border:0;padding:0}.col:nth-child(2){border-top:1px dashed var(--line);padding-top:10px}.col p,body.read .col p{font-size:17px}.cmd{width:100%}.bar div.cmd{gap:5px}button,select{font-size:14px;padding:6px 9px}.bar select{width:100%}section{scroll-margin-top:110px}.col:first-child p{color:var(--muted)}h2{font-size:23px}}
+#links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:7px}#links a{white-space:nowrap}
+@media(max-width:720px){#links{font-size:13px;gap:3px 10px}#meta{font-size:13px}#version{display:inline-block}}
+@media print{nav,.navend{display:none}.pair{display:block}.col{padding:0!important;border:0!important}section+section{break-before:page}}
+</style>
+<header><p>视频片场　/　作者审阅</p><h1></h1><p id="meta"></p><p id="links"></p></header>
+<nav><div class="bar"><div class="cmd"><button id="read">只读送审稿</button><button id="both">前后对照</button><button id="flow">连续通读</button></div><select id="pick" aria-label="选段"></select></div></nav>
+<main id="text"></main><footer>本页保留送审时的正文。后续修改以作者指定的源文件为准。页面不保存修改，也没有定稿或发布按钮。</footer>
+<script>
+const data=__DRAFT_DATA__, $=id=>document.getElementById(id);
+let i=0,pair=true,all=false;
+const el=(tag,p,text,cls='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=text;p.append(n);return n}
+let names=data.names,ls=data.chapters;
+document.title=data.title+' · 作者审阅';document.querySelector('h1').textContent=data.title;
+$('meta').textContent=data.summary+'　';el('span',$('meta'),'送审版本 '+data.id).id='version';
+for(let a of data.links){let l=el('a',$('links'),a.label);l.href=a.href;l.target='_blank';l.rel='noopener'}
+ls.forEach((c,j)=>{el('option',$('pick'),String(j+1).padStart(2,'0')+'　'+c.name).value=j})
+function draw(top=true){
+ document.body.classList.toggle('read',!pair);$('text').replaceChildren();$('pick').value=i;
+ for(let [id,val] of [['read',!pair],['both',pair],['flow',all]])$(id).setAttribute('aria-pressed',val);
+ ls.forEach((c,j)=>{if(!all&&j!==i)return;
+ let sect=el('section',$('text'),'');sect.id='s'+j;let h=el('h2',sect,'');el('em',h,String(j+1).padStart(2,'0'));h.append(c.name);
+ if(c.reason)el('p',sect,c.reason,'reason');
+ let row=el('div',sect,'','pair');
+ [c.old,c.now].forEach((v,k)=>{let b=el('div',row,'','col');el('h3',b,names[k]+'　·　'+v.replace(/\s/g,'').length+' 字符');for(let line of v.split('\n'))el('p',b,line)})
+ if(c.observe)el('p',sect,c.observe,'aside')
+ })
+ if(!all){let buttons=el('div',$('text'),'','navend'),prev=el('button',buttons,'← 上一段');prev.disabled=i===0;prev.onclick=()=>{i--;draw()};el('small',buttons,(i+1)+' / '+ls.length);let next=el('button',buttons,'下一段 →','primary');next.disabled=i===ls.length-1;next.onclick=()=>{i++;draw()}}
+ if(top)$('s'+i).scrollIntoView({block:'start'});
+}
+$('pick').onchange=e=>{i=Number(e.target.value);draw()};$('read').onclick=()=>{pair=false;draw()};$('both').onclick=()=>{pair=true;draw()};$('flow').onclick=()=>{all=!all;draw()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||all||e.altKey||e.metaKey||e.ctrlKey)return;let j=i+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);if(j!==i&&j>=0&&j<ls.length){i=j;draw()}})
+draw(false)
+</script></html>

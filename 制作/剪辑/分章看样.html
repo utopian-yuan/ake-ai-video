@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>分章试剪 · 视频片场</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff0cd;background:radial-gradient(ellipse at 25% 0,#12383f 0,transparent 65%),#091e25;font-family:"PingFang SC",system-ui,sans-serif;min-height:100vh}
+main{width:min(94vw,1480px);margin:auto;padding:clamp(22px,5vh,68px) 0 30px}
+header,footer,summary,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:700;letter-spacing:.12em}.star{color:#ffc469;margin-right:9px}.label{color:#b1c7bd;font-size:13px}
+h1{font-family:"Songti SC",serif;font-size:clamp(25px,3.1vw,43px);font-weight:700;letter-spacing:.02em;line-height:1.26;margin:27px 0 23px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) min(29vw,335px);gap:clamp(22px,3vw,46px);align-items:start}
+video{width:100%;aspect-ratio:16/9;display:block;background:#07171b;box-shadow:0 9px 50px #0004;outline:1px solid #f0c88d35}
+aside{border-top:1px solid #9fb89b66}button{color:inherit;display:grid;border:none;text-align:left;cursor:pointer;grid-template-columns:25px 1fr 42px;gap:9px;align-items:center;background:none;width:100%;padding:clamp(14px,1.41vw,23px) 5px;border-bottom:1px solid #99b7aa30;font-size:clamp(13px,1.13vw,17px);font-family:inherit}
+button b{color:#b3c5bd;font-variant-numeric:tabular-nums;font-size:.84em}button time{justify-self:end;font-size:.84em;color:#bad1c8;font-variant-numeric:tabular-nums}button:hover{background:#143942}
+button[aria-current=true]{color:#ffcf75;background:linear-gradient(90deg,#ffd47f15,transparent);box-shadow:inset 3px 0 #fda161;padding-left:12px}button[aria-current=true] b,button[aria-current=true] time{color:#ffba79}
+button:focus-visible,a:focus-visible{outline:2px solid #ffd896;outline-offset:2px}
+.line{padding:16px 0;font-size:15px;color:#ffe1a1}#now{font-weight:600}footer{margin-top:24px;border-top:1px solid #9fb89b40;padding-top:20px;color:#a2bcb8;font-size:13px;flex-wrap:wrap}
+a{color:#fddea6;text-underline-offset:4px;margin-right:15px}a:last-child{margin-right:0}nav{display:flex;flex-wrap:wrap;row-gap:12px}
+@media(max-width:940px){main{width:92vw}.row{grid-template-columns:1fr;gap:8px}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.player{position:sticky;top:0;z-index:2;background:#0c282f}.line{padding:12px}.brand{font-size:14px}h1{margin:20px 0}}
+@media(max-width:620px){aside{display:block}button{font-size:15px;padding:14px 8px}.label{font-size:12px}footer{line-height:1.8}.line{font-size:14px}h1{font-size:24px}}
+</style>
+<main>
+<header><span class="brand"><span class="star">✦</span>视频片场</span><span class="label">本机试剪</span></header>
+<h1></h1>
+<div class="row">
+<section class="player"><video controls playsinline preload="metadata" aria-label="分章有声试剪"></video>
+<div class="line"><span id="now"></span><span class="label" id="progress"></span></div></section>
+<aside aria-label="选择章节"></aside>
+</div>
+<footer><nav id="files"><a id="file">打开视频</a><a href="字幕.srt">字幕</a><a href="试剪台词.txt">试剪台词</a><a href="章节.txt">章节时间</a></nav><nav id="source"></nav></footer>
+</main>
+<script>
+const data=__STUDIO_CHAPTERS__,v=document.querySelector('video'),nav=document.querySelector('aside');
+v.src=data.movie;v.poster=data.poster;document.querySelector('#file').href=data.movie;
+document.querySelector('h1').textContent=data.title;document.title=data.title+' · 分章试剪';
+const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');
+// 章节按毫秒记录，定位到第一个可见画面的帧内，避免播放器停在前一镜的尾帧。
+function jump(t){
+  v.currentTime=t===0?0:(Math.round(t*30/1000)+.5)/30;
+  v.play().catch(()=>{});update()
+}
+const buttons=data.sections.map(([t,name],i)=>{
+  const button=document.createElement('button');
+  const num=document.createElement('b'),label=document.createElement('span'),clock=document.createElement('time');
+  num.textContent=i?String(i).padStart(2,'0'):'序';label.textContent=name;clock.textContent=fmt(t/1000);
+  button.append(num,label,clock);nav.append(button);
+  button.addEventListener('click',()=>jump(t));
+  return button
+});
+function update(){
+  const i=Math.max(0,data.sections.findLastIndex(([t])=>t<=v.currentTime*1000+0.6));
+  buttons.forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+  document.querySelector('#now').textContent=data.sections[i][1];
+  document.querySelector('#progress').textContent=fmt(v.currentTime)+' / '+fmt(data.total/1000)
+}
+for(const ev of ['loadedmetadata','timeupdate','seeked','ended'])v.addEventListener(ev,update);update();
+for(const file of data.comparisons||[]){
+  const a=document.createElement('a');a.href=encodeURIComponent(file);a.textContent=file.slice(0,-4);
+  a.target='_blank';a.rel='noopener';a.onclick=()=>v.pause();document.querySelector('#files').append(a)
+}
+for(const [name,t] of data.excerpts){
+  const a=document.createElement('a');a.href='#';a.textContent=name;
+  a.onclick=e=>{e.preventDefault();jump(t)};document.querySelector('#source').append(a)
+}
+</script></html>

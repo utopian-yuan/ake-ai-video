@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "asOf": "2026-01-01",
+  "lenses": [
+    {
+      "id": "observe",
+      "name": "观察差异",
+      "when": "同一输入在两个版本里显示一样吗？",
+      "change": "固定输入，记录两次输出和版本号",
+      "voice": "同一输入在两个版本里显示一样吗？",
+      "check": "固定输入，记录两次输出和版本号",
+      "exit": "结果能看清时停止讲解",
+      "example": "compare",
+      "related": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "experiment",
+      "name": "重复验证",
+      "when": "同一个版本再试一次呢？",
+      "change": "保留每次结果，再比较差异",
+      "voice": "同一个版本再试一次呢？",
+      "check": "保留每次结果，再比较差异",
+      "exit": "结果能看清时停止讲解",
+      "example": "repeat",
+      "related": [
+        "compare"
+      ]
+    }
+  ],
+  "premise": "示意问题仅用于展示字段。",
+  "principles": [
+    "优先保留同条件下可复查的输出。"
+  ],
+  "contrasts": [
+    {
+      "subject": "同一个输入",
+      "source": [
+        "releases"
+      ],
+      "options": [
+        {
+          "lens": "observe",
+          "node": "compare",
+          "question": "同一输入在两个版本里显示一样吗？",
+          "check": "固定输入，记录两次输出和版本号",
+          "state": "格式示例，未经实测"
+        },
+        {
+          "lens": "experiment",
+          "node": "repeat",
+          "question": "同一个版本再试一次呢？",
+          "check": "保留每次结果，再比较差异",
+          "state": "格式示例，未经实测"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>导演参考库 · 视频片场</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17342f;--sub:#536862;--green:#166757;--orange:#af4926;--line:#d0dbd3;--paper:#fffcf6}
+body{margin:0;color:var(--ink);background:#f5f3eb;font:16px/1.65 "PingFang SC",system-ui,sans-serif}
+a{color:var(--green);font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover,button:hover{color:var(--orange)}
+main,header>div{max-width:1220px;width:92%;margin:auto}
+header{background:var(--ink);color:white}
+header>div,nav,.line,.src,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header>div{min-height:58px;padding:9px 0}header b{letter-spacing:2px}header b:before{content:"";display:inline-block;width:13px;height:13px;border:4px solid #ef9468;vertical-align:-4px;margin-right:12px}
+header span{color:#e1eadd;font-size:14px}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,2.6vw,38px);letter-spacing:-.04em;line-height:1.36;margin:5px 0 15px}h2{font-size:25px;line-height:1.3}
+small,.quiet{color:var(--sub);font-size:14px}
+.kicker{font-size:13px;font-weight:650;letter-spacing:.075em;color:var(--orange)}
+button,input{font:inherit;color:inherit}button{background:transparent;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #da7b35;outline-offset:2px}
+#question{padding:24px 0 14px}
+#query{width:100%;border:1px solid #b7c8bd;background:#fffef9;border-radius:6px;font-size:17px;padding:12px 16px}
+#chips,#filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#chips button,#filters button{padding:5px 13px;border-radius:5px;background:#e4eae0;font-size:14px}
+#filters button.on,#chips button.on{background:var(--ink);color:white}
+#study{margin:4px 0 32px;border-top:1px solid var(--line);padding-top:18px}
+#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:14px}
+#choices button{line-height:1.4;padding:13px 20px;border-bottom:2px solid var(--line);border-left:1px solid var(--line)}
+#choices span{font-size:14px;color:var(--sub);display:block;margin-bottom:4px}
+#choices button:last-child{border-right:1px solid var(--line)}
+#choices .on{background:var(--paper);border-bottom-color:var(--orange);color:var(--ink)}
+#choices .on span{color:var(--orange)}
+#scene{background:var(--paper);padding:18px 22px 22px;border:1px solid var(--line);border-top:0}
+#sequence{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0}
+#sequence a{display:block;text-decoration:none;font-weight:500}
+#sequence img{display:block;width:100%;border-radius:5px;aspect-ratio:16/9;object-fit:contain}
+time{color:var(--orange);font:650 14px/1.5 ui-monospace,monospace;padding-right:6px}
+#sequence span{display:block;margin-top:5px;cursor:pointer;font-size:15px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.compare b{display:block;font-size:14px;color:var(--green);margin-bottom:4px}
+.compare>div+div b{color:var(--orange)}
+.compare p{font-size:15px}
+#matches{margin:16px 0 20px}
+.entry{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:22px;align-items:start;border-top:1px solid var(--line);padding:16px 0}
+.origin b,.origin small{display:block}.origin small{margin:4px 0}
+.entry h3{font-size:18px;line-height:1.5}.entry h3 a{text-decoration:none;color:var(--ink)}.entry h3 a:hover{text-decoration:underline}
+.entry p{margin-top:4px;color:#384f47;font-size:15px}
+.links{gap:10px;font-size:14px}
+.entry .links{align-items:flex-end;flex-direction:column}
+.jump{padding:7px 12px;background:var(--green);border-radius:5px;color:white;text-decoration:none}.jump:hover{color:#fff2bc}
+[hidden]{display:none!important}#results{scroll-margin-top:12px}#roots{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#roots a{display:block;background:var(--paper);border-left:4px solid #bfcdbe;padding:12px 18px;font-size:15px;text-decoration:none}
+#roots a:hover{border-color:var(--orange)}
+#roots small{display:block;font-weight:400}
+footer{font-size:14px;color:var(--sub);padding:20px 0 38px}
+#return{font-weight:600;color:var(--green);font-size:14px}
+@media(max-width:800px){#choices button{padding:10px;font-size:14px}#choices span{font-size:12px}
+.entry{grid-template-columns:125px 1fr;gap:12px}.entry .links{grid-column:2;flex-direction:row;justify-content:start;align-items:center}
+#scene{padding:14px}.compare{gap:14px}.src{gap:6px}#sequence{gap:7px}#sequence span{font-size:13px}time{display:block}
+}
+@media(max-width:590px){main,header>div{width:93%}header>div{gap:5px}header span{font-size:12px}header b{font-size:14px}
+h1{font-size:26px}h2{font-size:21px}#question{padding:18px 0 8px}#chips button,#filters button{font-size:13px;padding:5px 9px}
+#choices{grid-template-columns:1fr}#choices button{padding:10px 8px;display:grid;grid-template-columns:113px 1fr;border-right:1px solid var(--line)}#choices span{margin:0;font-size:13px}
+#sequence{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:4px}
+#sequence a{flex:0 0 78%;scroll-snap-align:start}#sequence span{font-size:14px}time{display:inline}
+.compare,#roots,.entry{grid-template-columns:1fr}.entry{gap:6px}.entry .links{grid-column:auto;margin-top:6px;gap:14px}
+.origin{display:flex;align-items:center;gap:10px}.origin small{margin:0}#query{font-size:16px}
+}
+</style>
+<header><div><b>视频片场　/　导演参考库</b><span id="summary"></span></div></header>
+<main>
+<section id="question">
+ <h1>这段话，观众该看哪里？</h1>
+ <input id="query" type="search" aria-label="按导演问题跨片检索" placeholder="搜索动作、导演问题、作者或时间点">
+ <div id="chips"></div>
+</section>
+<section id="study">
+ <div class="line"><div class="kicker">同一句口播，三种排法　/　静态分镜研究</div><a href="#results">全部拆解 ↓</a></div>
+ <h2 style="margin:8px 0 0">原文写着“可能延期”，摘要里只剩“延期”。</h2>
+ <div id="choices"></div><div id="scene"></div>
+</section>
+<section id="results">
+ <div class="line"><h2 id="resultTitle"></h2><button id="return">清空检索，回到三种排法 ↑</button></div>
+ <div id="filters"></div><div id="matches"></div>
+</section>
+<section><h2>整片拆解</h2><div id="roots"></div></section>
+<footer>按导演问题归纳分组。时间为公开播放器整秒定位，示意图为重新绘制，点击时间或图解可回原片。建议尚未进行三维试拍或留存验证。离线可查记录和示意，回看原片需要联网。</footer>
+</main>
+<script>
+const films=__LIBRARY__;
+const $=k=>document.getElementById(k);
+const dom=(tag,t,cl)=>{const x=document.createElement(tag);if(t)x.textContent=t;if(cl)x.className=cl;return x};
+function anchor(url,s,cl){const a=dom('a',s,cl);a.href=url;if(url.startsWith('https://')){a.target='_blank';a.rel='noreferrer'}return a}
+function btn(s,action,on){const b=dom('button',s,on?'on':'');b.onclick=action;b.setAttribute('aria-pressed',String(!!on));return b}
+const fmt=v=>[Math.floor(v/60),Math.floor(v%60)].map(x=>('0'+x).slice(-2)).join(':');
+const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+const catalog=films.flatMap(f=>f.lessons.map(r=>({f,r})));
+const loc=(f,r)=>f.id+'.html'+(r?'#ref-'+r.id:'');
+$('summary').textContent=films.length+' 条片　'+catalog.length+' 组镜头　'+films.reduce((n,f)=>n+f.points,0)+' 个观察点';
+const options=films.filter(f=>f.study);
+const ranks=['3Blue1Brown','Fireship',"Simon's Cat"];
+const rank=f=>ranks.includes(f.author)?ranks.indexOf(f.author):ranks.length;
+options.sort((a,b)=>rank(a)-rank(b));
+const point=(f,t)=>f.times[t]||f.url;
+function show(f){
+ const r=f.lessons.find(x=>x.id===f.featured);
+ $('choices').replaceChildren(...options.map((s,i)=>{const b=btn(s.study.title,()=>show(s),f===s);b.prepend(dom('span',s.author));return b}));
+ const header=dom('div',null,'src');header.append(dom('small',f.title+'　/　位置示意，点图回看原片'),anchor(loc(f,r),'查看整组拆解 →'));
+ const sequence=dom('div');sequence.id='sequence';
+ for(let a of f.art){
+   let item=anchor(point(f,a.time)),img=dom('img');img.src=a.data;img.alt=a.label;
+   const l=dom('span',a.label);l.prepend(dom('time',fmt(a.time)+' ↗'));item.append(img,l);sequence.append(item)
+ }
+ const c=dom('div',null,'compare');
+ for(let [label,desc] of [['从原片学到什么',r.read],['放到主角这句口播',f.study.compare]]){
+  const d=dom('div');d.append(dom('b',label),dom('p',desc));c.append(d)
+ }
+ $('scene').replaceChildren(header,sequence,c)
+}
+if(options.length) show(options[0]);else $('study').hidden=true;
+for(const f of films){const a=anchor(loc(f),f.author+'　↗');a.append(dom('small',f.title+'　·　'+fmt(f.duration)+'　·　'+f.groupCount+' 组'));$('roots').append(a)}
+const prompts=['怎样纠正误解','怎么插梗不打断讲解','人物和道具怎么接戏','道具怎样跨镜','如何从录屏切到原理图'];
+let filter='', expanded=false;
+function reset(){filter='';expanded=false;$('query').value='';draw();window.scrollTo(0,0)}
+$('return').onclick=reset;
+function draw(){
+ const val=$('query').value.trim(),q=norm(val);
+ $('study').hidden=!!val||!options.length;
+ $('chips').replaceChildren(...prompts.map(p=>btn(p,()=>{filter='';expanded=false;$('query').value=p===val?'':p;draw()},val===p)));
+ $('filters').replaceChildren(...[null,...films].map(f=>btn(f?f.author:'全部作者',()=>{filter=f?.id||'';expanded=false;draw()},filter===(f?.id||''))));
+ const hits=[];
+ for(let {f,r} of catalog){
+   if(filter&&f.id!==filter)continue;
+   const triggers=[...new Set(r.terms.map(norm).filter(v=>q.includes(v)))];
+   const words=triggers.filter(t=>!triggers.some(u=>t!==u&&u.includes(t)));
+   let score=words.reduce((n,v)=>n+2+Math.min(5,v.length),0);
+   let exact=r.points.some(p=>fmt(p[0])===val);
+   if(q&&[r.name,r.group,r.question,r.speech,r.read,r.transfer,f.author,f.title,f.id+'-'+r.id,...r.terms].some(t=>norm(t).includes(q)))score+=5;
+   if(q&&[...r.points].some(p=>norm(p[1]).includes(q)))score+=1;
+   if(exact)score+=60;
+   if(!val||score>0)hits.push({f,r,score,words,exact});
+ }
+ const count=hits.length;
+ $('resultTitle').textContent=(val?'命中的镜头':'按问题找片')+'　'+count+' 组';
+ const panel=$('matches');panel.replaceChildren();
+ if(!count)panel.append(dom('p','暂时没有直接命中。可以改用“接戏”“眼神”“空位”等可见的动作词，或切回全部作者。','quiet'));
+ hits.sort((a,b)=>b.score-a.score||Number(a.r.id)-Number(b.r.id));
+ for(const {f,r,words,exact} of hits.slice(0,expanded?count:8)){
+  let row=dom('article',null,'entry'),src=dom('div',null,'origin'),body=dom('div'),links=dom('div',null,'links');
+  src.append(dom('b',f.author),dom('small',fmt(r.span[0])+' – '+fmt(r.span[1])+' · '+r.group));
+  let h=dom('h3');h.append(anchor(loc(f,r),r.name));body.append(h,dom('p',r.question+' '+r.read));
+  if(words.length)body.append(dom('small','命中　'+words.join('、')));
+  links.append(anchor(loc(f,r),'看分镜建议 →','jump'),anchor(exact?point(f,r.points.find(p=>fmt(p[0])===val)[0]):r.url,'回原片 ↗'));
+  row.append(src,body,links);panel.append(row)
+ }
+ if(count>8)panel.append(btn(expanded?'收起':'展开其余 '+(count-8)+' 组',()=>{expanded=!expanded;draw();if(!expanded)$('results').scrollIntoView()},expanded))
+}
+$('query').oninput=()=>{expanded=false;filter='';draw()};draw()
+</script></html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>视频片场 · 试听室</title>
+<style>
+:root{--paper:#f8f5ed;--ink:#173938;--sub:#526663;--line:#dadacb;--accent:#b7421f;--green:#105552}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 "PingFang SC","Microsoft Yahei",system-ui,sans-serif}
+main{max-width:1192px;padding:clamp(16px,4.4vh,46px) 30px 25px;margin:auto}
+header,.brand,.time,.bar,.scope,.switch,.marks,.row,footer{display:flex;align-items:center;gap:12px}
+header,footer,.switch,.time{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand{font-size:15px;letter-spacing:.065em;font-weight:650}
+.brand svg{color:var(--accent);width:36px}
+.switch{gap:8px;font-size:14px;color:var(--sub)}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(27px,3vw,36px);font-weight:700;letter-spacing:-.05em}
+h2{font-size:17px;letter-spacing:.05em}
+header small,.label,footer,output{font:500 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.035em;color:var(--sub)}
+button,input{font:inherit;cursor:pointer}
+button{appearance:none;color:var(--ink);border:1px solid var(--line);border-radius:7px;background:transparent;padding:7px 12px;white-space:nowrap}
+button:hover{background:#eeece3;border-color:#b4bdb4}
+button:focus-visible,input:focus-visible{outline:3px solid #e59265;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:disabled{opacity:.66;cursor:progress}
+.heading{margin:23px 0 19px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading p{color:var(--sub);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(295px,1fr);gap:32px}
+section,aside{min-width:0}
+figure{position:relative;background:#3d2819;aspect-ratio:16/9;overflow:hidden;border-radius:11px;cursor:pointer}
+video{width:100%;height:100%;display:block;object-fit:contain}
+#cover{position:absolute;inset:0;display:grid;place-items:end start;padding:3%;background:linear-gradient(transparent 65%,#2f120828);pointer-events:none}
+#cover[hidden]{display:none}
+#cover i{display:grid;place-items:center;width:65px;height:65px;color:#fffaf0;background:#102d2cab;border:1px solid #fff7e999;backdrop-filter:blur(7px);border-radius:50%;padding-left:5px}
+#cover svg{width:22px;height:22px}
+.transport{display:flex;gap:12px;align-items:center;padding:16px 0}
+#toggle{width:68px;font-weight:600;background:var(--accent);color:white;border-color:var(--accent)}
+#back{padding:7px 11px}
+.timeline{position:relative;flex:1;height:44px;min-width:0}
+#seek,canvas{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0}
+#seek{opacity:0}
+.timeline:focus-within{outline:1px dashed var(--sub)}
+#clock{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scope{border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;gap:7px}
+.scope .label{margin-right:4px}
+.scope button{font-size:14px;padding:6px 12px}
+.bar{justify-content:space-between;min-height:32px;margin-bottom:10px}
+#vlist{display:grid;gap:8px}
+.choice{text-align:left;width:100%;display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:10px}
+.choice b{font-size:16px;font-weight:650;display:block}
+.choice small{font-size:13px;color:var(--sub);display:block;margin-top:2px}
+.choice kbd{font:600 16px/1 Menlo,monospace;display:grid;place-items:center;border-radius:50%;width:32px;height:32px;background:#e6e8dd;color:var(--ink)}
+.choice[aria-pressed=true] small{color:#c8dfd7}
+.choice[aria-pressed=true] kbd{color:var(--ink);background:#ffcc87}
+.choice[aria-pressed=true]::after{content:"";margin-left:auto;width:8px;height:8px;background:#ffcc87;border-radius:50%}
+#base{padding:4px 10px;font-size:13px}
+#solo{display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:14px}
+#solo svg{height:18px;width:18px}
+#hint{margin:18px 0 0;padding:15px 0 0;border-top:1px solid var(--line);color:var(--sub);line-height:1.72;min-height:78px}
+#hint b{color:var(--accent);margin-right:6px}
+footer{margin-top:21px;border-top:1px solid var(--line);padding-top:12px;font-size:12px}
+#error{background:#ffe2d6;border-radius:8px;color:#813116;padding:14px;margin-bottom:10px}
+@media(max-width:975px){
+ main{padding:22px}.layout{gap:21px;grid-template-columns:minmax(0,1.76fr) minmax(242px,1fr)}.choice{padding:9px 10px}.scope button{padding:6px 9px}.heading{margin:18px 0 14px}
+ #hint{font-size:14px;min-height:0;margin-top:13px;padding-top:10px}.transport{gap:8px}
+}
+@media(max-width:790px){
+ main{max-width:610px;padding:14px 15px}.layout{display:flex;flex-direction:column;gap:19px}.heading{margin:14px 0 11px}
+ header{padding-bottom:10px}.brand{font-size:14px;gap:7px}.brand svg{width:29px}.heading p,#shortcuts{display:none}
+ #vlist{grid-template-columns:1fr 1fr;gap:7px}.choice{gap:9px;padding:10px 8px}.choice kbd{font-size:14px;width:26px;height:26px}
+ .choice b{font-size:15px}.choice small{font-size:11px}.choice[aria-pressed=true]::after{display:none}
+ .transport{padding:9px 0;gap:7px}#toggle{width:59px}#back,#toggle{padding:6px 8px;font-size:14px}#clock{font-size:11px}
+ .scope{gap:4px;padding-top:9px}.scope button{flex:1;font-size:13px;padding:6px 4px}.scope .label{display:none}
+ footer{margin-top:15px;padding-top:10px;font-size:11px}#solo{padding:6px 9px}#cover i{width:53px;height:53px}
+}
+@media(max-width:365px){main{padding:12px 8px}.scope button{font-size:12px}.choice{gap:5px;padding:9px 6px}.choice small{font-size:10px}.brand{letter-spacing:0}.heading h1{font-size:23px}#clock{font-size:10px}}
+</style>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" aria-hidden="true"><path d="M3 14v5m7-12v18M17 2v27M24 9v14m7-18v21m7-13v6"/></svg>视频片场　/　试听室</div>
+<small>声音试镜</small>
+</header>
+<div class="heading">
+ <div><h1 id="title"></h1><p>播放时可随时换版，画面和台词会接着走。</p></div>
+ <button id="solo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 19v3M9 22h6"/></svg><span>关掉对白</span></button>
+</div>
+<p id="error" role="alert" hidden></p>
+<div class="layout">
+<section>
+<figure><video id="movie" playsinline muted preload="auto" aria-label="声音对照"></video><div id="cover"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 1L23 12L3 23Z"/></svg></i></div></figure>
+<div class="transport">
+<button id="toggle" disabled>载入中</button><button id="back">重听</button>
+<div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="473" step="1" value="0" aria-label="定位到画面帧"></div>
+<output id="clock">00.00 / 15.77</output>
+</div>
+<div class="scope" id="clips"><span class="label">选段循环</span></div>
+</section>
+<aside>
+<div class="bar"><h2>听听四种处理</h2><button id="base" aria-pressed="false">原混音</button></div>
+<div id="vlist"></div>
+<div id="hint" aria-live="polite"></div>
+</aside>
+</div>
+<footer><span id="state">正在准备本地音轨</span><span id="shortcuts">A / B / C / D 换版　·　0 原混音　·　空格 播放</span></footer>
+</main>
+<script>
+'use strict';
+const meta=/*INFO*/, tracks=/*AUDIO*/;
+const $=id=>document.getElementById(id),v=$('movie'),list=$('vlist'),timeline=$('wave');
+const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000,latencyHint:'interactive'});
+const seconds=meta.frames/meta.fps;
+const buttons={},buffers={},mixers={},profiles={};
+const tags=['窗外鸟鸣 · 铅笔与纸','拨弦 · 木琴与低音管','电钢琴 · 星际回音','发条 · 加速的脉搏'];
+const clips=[[1,meta.frames,'全段'],...meta.parts];
+let ready=false,active=meta.start,solo=false,clip=0,playing=[],epoch=null;
+let begin=0,end=seconds,redraw=true,lastPos=-1,drifting=0;
+const mark=(b,on)=>b.setAttribute('aria-pressed',String(on));
+const node=(p,n,t)=>{const e=document.createElement(n);e.textContent=t;p.append(e);return e};
+const bytes=x=>{const s=atob(x),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
+$('title').textContent=meta.title;
+document.title=meta.title+' · 声音试镜';
+$('seek').max=meta.frames-1;
+const desc=meta.versions;
+desc.forEach((item,i)=>{
+  const k=item.key;
+  let b=$('base');
+  if(k!=='0'){
+    b=node(list,'button','');b.className='choice';
+    node(b,'kbd',k);const block=node(b,'span','');
+    node(block,'b',item.name);node(block,'small',tags[i]);
+  }
+  buttons[k]=b;b.onclick=()=>choose(k);
+});
+function level(k){return k==='voice'?Number(!solo):Number(active===k)}
+function adjust(){
+  const t=ctx.currentTime;
+  for(const [k,g] of Object.entries(mixers)){
+    const param=g.gain,now=param.value;
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(now,t);param.linearRampToValueAtTime(level(k),t+.023);
+  }
+  $('state').textContent=(solo?'仅环境、拟音与配乐':'对白已开启')+'　·　'+(clip?'循环听「'+clips[clip][2]+'」':'完整播放')+'　·　'+seconds.toFixed(2)+' 秒';
+  redraw=true;
+}
+function choose(k){
+  const info=desc.find(n=>n.key===k);if(!info)return;
+  active=k;
+  for(const [id,b] of Object.entries(buttons))mark(b,k===id);
+  $('hint').replaceChildren();node($('hint'),'b',info.name);$('hint').append(info.hint);
+  adjust();
+}
+$('solo').onclick=()=>{
+  solo=!solo;mark($('solo'),solo);$('solo').querySelector('span').textContent=solo?'恢复对白':'关掉对白';adjust();
+};
+function stop(){
+  for(const s of playing){s.stop();s.disconnect()}
+  playing=[];epoch=null;drifting=0;
+}
+// Only a requested seek, pause or loop should replace the shared voice source.
+function locate(time){stop();v.currentTime=time}
+function align(){
+  if(!ready||v.paused||v.ended||v.seeking||v.readyState<2)return;
+  const pos=v.currentTime;if(pos>=seconds)return;
+  stop();
+  const start=ctx.currentTime+.007;
+  for(const [k,b] of Object.entries(buffers)){
+    const s=ctx.createBufferSource();s.buffer=b;s.connect(mixers[k]);s.start(start,pos);playing.push(s);
+  }
+  epoch=start-pos;
+}
+function fail(e){
+  $('error').hidden=false;
+  $('error').textContent='本机浏览器无法打开试听音轨，请直接播放试剪目录中的四个 MP4。';
+  console.error(e);
+}
+async function play(){
+  if(!ready)return;
+  try{
+    await ctx.resume();
+    if(v.ended||v.currentTime>=end||v.currentTime<begin-.025)locate(begin);
+    await v.play();
+  }catch(e){if(e.name!=='AbortError')fail(e)}
+}
+function toggle(){if(v.paused)play();else v.pause()}
+v.onplaying=()=>{if(epoch===null)align()};
+v.onseeked=()=>{if(epoch===null)align()};
+v.onplay=()=>{$('toggle').textContent='暂停';$('cover').hidden=true};
+v.onpause=()=>{stop();$('toggle').textContent='播放';$('cover').hidden=v.currentTime>0&&!v.ended};
+v.onended=()=>{if(clip){locate(begin);play()}};
+$('toggle').onclick=v.onclick=toggle;
+$('back').onclick=()=>{locate(begin);play()};
+function range(i,playNow){
+  clip=i;begin=(clips[i][0]-1)/meta.fps;end=clips[i][1]/meta.fps;
+  [...$('clips').querySelectorAll('button')].forEach((b,j)=>mark(b,i===j));
+  if(playNow){locate(begin);play()}
+  adjust();
+}
+clips.forEach((r,i)=>{let b=node($('clips'),'button',r[2]);b.onclick=()=>range(i,true)});
+$('seek').oninput=e=>{
+  const s=Number(e.target.value)/meta.fps;
+  if(s<begin||s>=end)range(0,false);
+  locate(s);$('cover').hidden=true;
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key.toUpperCase();
+  if(buttons[k]){e.preventDefault();choose(k)}
+  if(e.code==='Space'){e.preventDefault();toggle()}
+});
+function profile(buf){
+  const x=buf.getChannelData(0),y=buf.getChannelData(buf.numberOfChannels-1),a=[];
+  for(let i=0;i<320;i++){
+    const l=Math.floor(i*x.length/320),r=Math.floor((i+1)*x.length/320);let p=0;
+    for(let j=l;j<r;j+=5)p=Math.max(p,Math.abs(x[j]),Math.abs(y[j]));
+    a.push(p);
+  }
+  return a;
+}
+function draw(pos){
+  if(!ready)return;
+  const w=timeline.clientWidth,h=timeline.clientHeight,d=window.devicePixelRatio||1;
+  const p=pos/seconds;
+  if(!redraw&&Math.abs(lastPos-p)*w<.47)return;
+  redraw=false;lastPos=p;
+  if(timeline.width!==Math.round(w*d)||timeline.height!==Math.round(h*d)){
+    timeline.width=Math.round(w*d);timeline.height=Math.round(h*d);
+  }
+  const g=timeline.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const n=Math.floor(w/3);
+  if(clip){g.fillStyle='#e3eadf';g.fillRect(w*begin/seconds,0,w*(end-begin)/seconds,h)}
+  for(let i=0;i<n;i++){
+    const idx=Math.floor(i*320/n),value=Math.max(solo?0:profiles.voice[idx],profiles[active][idx]);
+    const len=Math.max(2,(h-4)*Math.min(1,Math.pow(value,.39)*1.12));
+    g.fillStyle=i/n<p?'#b7421f':'#96a7a0';
+    g.fillRect(i*w/n,(h-len)/2,1.9,len);
+  }
+  g.fillStyle='#143f39';g.fillRect(Math.min(w-2,w*p),0,2,h);
+}
+window.onresize=()=>{redraw=true};
+function tick(){
+  const t=v.currentTime;
+  if(!v.paused&&!v.seeking){
+    const position=epoch===null?t:Math.max(0,ctx.currentTime-epoch);
+    if(clip&&position>=end)locate(begin);
+    else if(epoch!==null&&Math.abs(position-t)>.052){
+      if(++drifting>=3){
+        // Correct sustained picture drift without cutting a word or replaying a syllable.
+        v.currentTime=Math.min(position,seconds-.001);drifting=0;
+      }
+    }else drifting=0;
+  }
+  if(!v.seeking)$('seek').value=Math.min(meta.frames-1,Math.floor(t*meta.fps));
+  $('clock').textContent=t.toFixed(2).padStart(5,'0')+' / '+seconds.toFixed(2);
+  draw(t);
+  requestAnimationFrame(tick);
+}
+async function init(){
+  v.volume=0;v.muted=true;
+  v.src=URL.createObjectURL(new Blob([bytes('/*MOVIE*/')],{type:'video/mp4'}));
+  v.addEventListener('error',()=>fail(v.error));
+  const picture=new Promise(r=>v.addEventListener('loadeddata',r,{once:true}));
+  choose(active);range(0,false);
+  await Promise.all([picture,...Object.entries(tracks).map(async([k,a])=>{
+    const b=await ctx.decodeAudioData(bytes(a).buffer);
+    if(Math.abs(b.duration-seconds)>.0001)throw Error('音轨时长与画面不匹配');
+    buffers[k]=b;profiles[k]=profile(b);
+    const g=ctx.createGain();g.gain.value=level(k);g.connect(ctx.destination);mixers[k]=g;
+  })]);
+  ready=true;
+  $('toggle').disabled=false;$('toggle').textContent='播放';
+  tick();
+}
+init().catch(fail);
+</script></html>
